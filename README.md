@@ -140,6 +140,24 @@ Lint, typecheck, unit, build and browser results are from the latest run, after 
 | Fresh `git clone` + `npm ci` + all of the above | Pass |
 | Visual and console checks at 320, 390, 768, 1024, 1280, 1440, 1920 and breakpoint edges | No page overflow, no clipped tables, no console errors |
 
+## Security
+
+This is a frontend demo: there is no backend, no database, no external API and no real data, so there is no server-side data to steal. No penetration test or formal security audit has been done.
+
+Basic checks run on 24 Dec 2026:
+
+- `npm audit` (all and production-only dependencies): 0 vulnerabilities.
+- No raw HTML injection (`dangerouslySetInnerHTML`, `innerHTML`) and no string evaluation (`eval`, `new Function`) in `src/`.
+- No secrets or `.env` files in the repository; the app makes no calls to outside servers.
+- The sign-in redirect (`?next=`) accepts only in-app paths. `?next=//evil.example` goes to `/`.
+- Demo edits stored in the browser are validated when read. Malformed or tampered data falls back to the seed (covered by unit tests).
+
+Not included, and needed for production:
+
+- Real authentication and server-side sessions. The demo sign-in is a gate, not security (see [Demo sign-in](#demo-sign-in)).
+- HTTP security headers (Content-Security-Policy, frame-ancestors, nosniff, Referrer-Policy, HSTS). They were left out for this mock-data demo.
+- Rate limiting, and a security review or penetration test.
+
 ## Tools, AI and third-party disclosure
 
 - **Design:** Google Stitch for early mobile exploration; Figma for the high-fidelity design, component variants and the interactive prototype.

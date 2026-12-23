@@ -92,8 +92,25 @@ export async function auditDom(page: Page): Promise<string[]> {
   });
 }
 
+/**
+ * Waits for running transitions/animations to end (e.g. a dialog's 200ms fade-in), so audits
+ * measure the settled page, not a half-faded one. Infinite ones (loading pulses) are skipped.
+ */
+export async function settleAnimations(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 /** Text contrast for every visible text element (AA: 4.5:1, or 3:1 for large text). */
 export async function auditContrast(page: Page): Promise<string[]> {
+  // Opacity counts towards contrast below, so measure only after any fade has finished.
+  await settleAnimations(page);
   return page.evaluate(() => {
     type Rgba = [number, number, number, number];
     const parse = (value: string): Rgba | null => {
