@@ -132,7 +132,7 @@ function PageHeaderView({ title, shortTitle, description, showFilters = true, ba
         <div className="flex min-w-0 flex-1 items-center">
           <div className="min-w-0">
             {back ? <BackLink back={back} filters={filters ?? DEFAULT_FILTERS} /> : null}
-            <h1 id="page-title" className="text-section break-words text-on-surface md:text-header-title">
+            <h1 id="page-title" className="text-section wrap-break-word text-on-surface md:text-header-title">
               {shortTitle ? (
                 <>
                   <span className="md:hidden">{shortTitle}</span>

@@ -158,7 +158,7 @@ export function LoginShowcase() {
           <p className="text-label text-primary-container lg:w-fit lg:rounded-full lg:border lg:border-white/20 lg:px-3 lg:py-1">
             Production monitoring for shift supervisors
           </p>
-          <p className="text-section lg:text-[2.75rem] lg:leading-[3.25rem] lg:font-bold lg:tracking-tight">
+          <p className="text-section lg:text-[2.75rem] lg:leading-13 lg:font-bold lg:tracking-tight">
             Every shift, <span className="text-primary-container">at a glance.</span>
           </p>
           <p className="hidden max-w-sm text-body text-primary-container lg:block">

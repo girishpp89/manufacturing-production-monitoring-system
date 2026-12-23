@@ -22,12 +22,12 @@ export default function LoginPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex min-h-dvh justify-center bg-surface-subtle focus:outline-none lg:h-dvh lg:min-h-[38rem] lg:items-center lg:p-6"
+      className="flex min-h-dvh justify-center bg-surface-subtle focus:outline-none lg:h-dvh lg:min-h-152 lg:items-center lg:p-6"
     >
-      <div className="grid w-full max-w-[64rem] grid-rows-[auto_1fr] overflow-hidden bg-on-primary-container lg:h-full lg:max-h-[52rem] lg:grid-cols-[minmax(0,1fr)_minmax(26rem,30rem)] lg:grid-rows-1 lg:rounded-[2rem] lg:shadow-overlay">
+      <div className="grid w-full max-w-5xl grid-rows-[auto_1fr] overflow-hidden bg-on-primary-container lg:h-full lg:max-h-208 lg:grid-cols-[minmax(0,1fr)_minmax(26rem,30rem)] lg:grid-rows-1 lg:rounded-4xl lg:shadow-overlay">
         <LoginShowcase />
 
-        <div className="relative -mt-4 flex min-w-0 flex-col gap-6 rounded-t-[1.5rem] bg-surface px-4 py-6 sm:px-8 lg:mt-0 lg:-ml-8 lg:rounded-[2rem] lg:px-12 lg:py-10">
+        <div className="relative -mt-4 flex min-w-0 flex-col gap-6 rounded-t-3xl bg-surface px-4 py-6 sm:px-8 lg:mt-0 lg:-ml-8 lg:rounded-4xl lg:px-12 lg:py-10">
           <div className="flex items-center gap-3">
             <BrandMark />
             <span className="min-w-0">
