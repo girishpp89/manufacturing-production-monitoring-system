@@ -5,10 +5,10 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | Phase | Status |
 | --- | --- |
 | 0. Audit and plan | ✅ Complete (approved 23 Dec 2026) |
-| 1. Scaffold and foundation | ✅ Complete (approved; commit `ffc863e`) |
-| 2. Design tokens and reusable UI | ✅ Complete (approved; commit `2a3e3aa`) |
-| 3. Responsive app shell and navigation | ✅ Complete (approved; commit `9ee6859`) |
-| 4. Data, state and KPI engine | ✅ Complete (approved; commit `25aa029`) |
+| 1. Scaffold and foundation | ✅ Complete (approved; commit `75f33b7`) |
+| 2. Design tokens and reusable UI | ✅ Complete (approved; commit `e116df4`) |
+| 3. Responsive app shell and navigation | ✅ Complete (approved; commit `2eac84e`) |
+| 4. Data, state and KPI engine | ✅ Complete (approved; commit `7779d9b`) |
 | 5. Production dashboard | ✅ Complete (approved 23 Dec 2026) |
 | 6. Machine overview and inspection | ✅ Complete (approved 23 Dec 2026) |
 | 7. Work orders and update flow | ✅ Complete (approved 23 Dec 2026) |
@@ -16,7 +16,7 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 9. System states and accessibility | ✅ Complete (approved 23 Dec 2026) |
 | 10. Responsive refinement and Figma fidelity | ✅ Complete (approved 23 Dec 2026) |
 | 11. Testing, performance and release candidate | ✅ Complete (approved 23 Dec 2026) |
-| 12. Final evidence and submission | ✅ Complete, awaiting approval |
+| 12. Final evidence and submission | ✅ Complete (approved 23 Dec 2026); pushed to GitHub |
 
 ---
 
@@ -765,7 +765,7 @@ These are single measurements on one machine against localhost, so treat them as
 | `npm run lint` / `npm run typecheck` | Pass |
 | `npm test` | 200/200 passed |
 | `npm run test:e2e` (3 workers) | 218 passed, 34 skipped by design, 0 failed |
-| Fresh clone (`git clone` of `1b2a0c3` + this phase's diff, `npm ci`, then lint, typecheck, unit, build, e2e) | `npm ci` OK (479 packages, ~1 min); all checks pass with the same counts as above |
+| Fresh clone (`git clone` of the Phase 10 commit (`084e618`) + this phase's diff, `npm ci`, then lint, typecheck, unit, build, e2e) | `npm ci` OK (479 packages, ~1 min); all checks pass with the same counts as above |
 | Console audit of flows at 1440 and 390 (filters/reset, M04 from SVG → WO-102 → edit reason → save, back/forward, alert acknowledgement, AL-004 drawer, work-orders page 2, machine filters, reload) | 0 console errors or warnings, 0 page errors, 0 failed requests |
 | Screenshot candidates (dashboard, machines, work orders list/detail/dialog, alerts list/drawer/empty/acknowledgement at 1920/1440/1280/1024/768/390/320; 79 captures) | No page overflow, no clipped tables, no target under 24 px, 0 errors. Kept outside the repo; the final set goes into `screenshots/` in Phase 12. |
 | `npm audit` (all and `--omit=dev`) | 0 vulnerabilities |
@@ -821,5 +821,10 @@ These are single measurements on one machine against localhost, so treat them as
 ### Owner actions before submitting
 
 - Open the Figma design and prototype links in a private window to confirm an evaluator can open them (editable design, component variants) — not verified from here.
-- Choose how to deliver: ZIP (command below) or a repository. Nothing has been pushed or published.
+- Delivery: pushed to https://github.com/girishpp89/manufacturing-production-monitoring-system (`main`) on 23 Dec 2026, at the owner's request. Nothing else has been published or deployed.
 - `git archive --format=zip --prefix=prodmon-os/ -o ../prodmon-os-source.zip HEAD` creates the ZIP from the committed tree, after the Phase 12 commit.
+
+### Repository (23 Dec 2026)
+
+- Before the first push, the author and committer email on every commit was changed to the owner's GitHub noreply address, at the owner's request, so the work email isn't published. File contents were unchanged and verified against a backup, which was then deleted. Every commit ID changed, so the IDs in this file are the rewritten ones (Phase 1 `75f33b7` … Phase 10 `084e618`, Phase 11 `3049ead`, Phase 12 `2809877`).
+- The GitHub repository already had a one-line starter README; it was merged with the project README kept (no force push).
