@@ -1,0 +1,1441 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "fictional": true,
+    "timezone": "Asia/Kolkata",
+    "defaultDate": "2026-12-22",
+    "defaultPlant": "All",
+    "defaultShift": "All",
+    "defaultReferenceAt": "2026-12-22T18:00:00+05:30",
+    "notes": [
+      "All records are fictional; initial four work orders and six latest machine states come from the assignment.",
+      "For selected date and plant, production KPIs derive from matching work orders; shift filters use assigned shift, not event-level telemetry.",
+      "All shifts uses latest machine snapshot; never sum machine snapshots.",
+      "Compare dueAt with the selected snapshot reference time. For all shifts use latest snapshot time.",
+      "Historical trend uses matching plant and shift over dates up to the selected date. Historical records are snapshot examples, not live carry-forward history.",
+      "Alert filters use alert origin shift and date; cross-shift machine relationships may point to another shift."
+    ]
+  },
+  "plants": [
+    {
+      "id": "PA",
+      "name": "Plant A"
+    },
+    {
+      "id": "PB",
+      "name": "Plant B"
+    }
+  ],
+  "lines": [
+    {
+      "id": "A-L1",
+      "plantId": "PA",
+      "name": "A / L1"
+    },
+    {
+      "id": "A-L2",
+      "plantId": "PA",
+      "name": "A / L2"
+    },
+    {
+      "id": "B-L1",
+      "plantId": "PB",
+      "name": "B / L1"
+    },
+    {
+      "id": "B-L2",
+      "plantId": "PB",
+      "name": "B / L2"
+    }
+  ],
+  "shifts": [
+    {
+      "id": "S1",
+      "name": "Shift A",
+      "start": "06:00",
+      "end": "14:00"
+    },
+    {
+      "id": "S2",
+      "name": "Shift B",
+      "start": "14:00",
+      "end": "22:00"
+    }
+  ],
+  "machines": [
+    {
+      "id": "M01",
+      "name": "CNC Cutting",
+      "plantId": "PA",
+      "lineId": "A-L1"
+    },
+    {
+      "id": "M02",
+      "name": "Assembly Station",
+      "plantId": "PA",
+      "lineId": "A-L1"
+    },
+    {
+      "id": "M03",
+      "name": "Quality Inspection",
+      "plantId": "PA",
+      "lineId": "A-L2"
+    },
+    {
+      "id": "M04",
+      "name": "Hydraulic Press",
+      "plantId": "PB",
+      "lineId": "B-L1"
+    },
+    {
+      "id": "M05",
+      "name": "Welding Station",
+      "plantId": "PB",
+      "lineId": "B-L1"
+    },
+    {
+      "id": "M06",
+      "name": "Packaging Station",
+      "plantId": "PB",
+      "lineId": "B-L2"
+    }
+  ],
+  "machineSnapshots": [
+    {
+      "machineId": "M01",
+      "date": "2026-12-20",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-20T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M02",
+      "date": "2026-12-20",
+      "shiftId": "S1",
+      "status": "Idle",
+      "observedAt": "2026-12-20T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Ready; awaiting work"
+    },
+    {
+      "machineId": "M03",
+      "date": "2026-12-20",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-20T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M04",
+      "date": "2026-12-20",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-20T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M05",
+      "date": "2026-12-20",
+      "shiftId": "S1",
+      "status": "Maintenance",
+      "observedAt": "2026-12-20T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Scheduled maintenance in progress"
+    },
+    {
+      "machineId": "M06",
+      "date": "2026-12-20",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-20T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M01",
+      "date": "2026-12-20",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-20T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M02",
+      "date": "2026-12-20",
+      "shiftId": "S2",
+      "status": "Idle",
+      "observedAt": "2026-12-20T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Ready; awaiting work"
+    },
+    {
+      "machineId": "M03",
+      "date": "2026-12-20",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-20T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M04",
+      "date": "2026-12-20",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-20T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M05",
+      "date": "2026-12-20",
+      "shiftId": "S2",
+      "status": "Maintenance",
+      "observedAt": "2026-12-20T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Scheduled maintenance in progress"
+    },
+    {
+      "machineId": "M06",
+      "date": "2026-12-20",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-20T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M01",
+      "date": "2026-12-21",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-21T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M02",
+      "date": "2026-12-21",
+      "shiftId": "S1",
+      "status": "Idle",
+      "observedAt": "2026-12-21T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Ready; awaiting work"
+    },
+    {
+      "machineId": "M03",
+      "date": "2026-12-21",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-21T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M04",
+      "date": "2026-12-21",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-21T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M05",
+      "date": "2026-12-21",
+      "shiftId": "S1",
+      "status": "Maintenance",
+      "observedAt": "2026-12-21T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Scheduled maintenance in progress"
+    },
+    {
+      "machineId": "M06",
+      "date": "2026-12-21",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-21T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M01",
+      "date": "2026-12-21",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-21T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M02",
+      "date": "2026-12-21",
+      "shiftId": "S2",
+      "status": "Idle",
+      "observedAt": "2026-12-21T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Ready; awaiting work"
+    },
+    {
+      "machineId": "M03",
+      "date": "2026-12-21",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-21T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M04",
+      "date": "2026-12-21",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-21T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M05",
+      "date": "2026-12-21",
+      "shiftId": "S2",
+      "status": "Maintenance",
+      "observedAt": "2026-12-21T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Scheduled maintenance in progress"
+    },
+    {
+      "machineId": "M06",
+      "date": "2026-12-21",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-21T22:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M01",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-22T14:00:00+05:30",
+      "relatedWorkOrderId": "WO-105",
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M02",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-22T14:00:00+05:30",
+      "relatedWorkOrderId": "WO-105",
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M03",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-22T14:00:00+05:30",
+      "relatedWorkOrderId": "WO-104",
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M04",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "status": "Fault",
+      "observedAt": "2026-12-22T14:00:00+05:30",
+      "relatedWorkOrderId": "WO-102",
+      "conditionNotes": "Hydraulic pressure fault; inspection required"
+    },
+    {
+      "machineId": "M05",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "status": "Maintenance",
+      "observedAt": "2026-12-22T14:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Scheduled maintenance in progress"
+    },
+    {
+      "machineId": "M06",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "status": "Running",
+      "observedAt": "2026-12-22T14:00:00+05:30",
+      "relatedWorkOrderId": "WO-107",
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M01",
+      "date": "2026-12-22",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-22T18:00:00+05:30",
+      "relatedWorkOrderId": "WO-101",
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M02",
+      "date": "2026-12-22",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-22T18:00:00+05:30",
+      "relatedWorkOrderId": "WO-106",
+      "conditionNotes": "Operating normally"
+    },
+    {
+      "machineId": "M03",
+      "date": "2026-12-22",
+      "shiftId": "S2",
+      "status": "Idle",
+      "observedAt": "2026-12-22T18:00:00+05:30",
+      "relatedWorkOrderId": "WO-103",
+      "conditionNotes": "Ready; awaiting work"
+    },
+    {
+      "machineId": "M04",
+      "date": "2026-12-22",
+      "shiftId": "S2",
+      "status": "Fault",
+      "observedAt": "2026-12-22T18:00:00+05:30",
+      "relatedWorkOrderId": "WO-102",
+      "conditionNotes": "Hydraulic pressure fault; inspection required"
+    },
+    {
+      "machineId": "M05",
+      "date": "2026-12-22",
+      "shiftId": "S2",
+      "status": "Maintenance",
+      "observedAt": "2026-12-22T18:00:00+05:30",
+      "relatedWorkOrderId": null,
+      "conditionNotes": "Scheduled maintenance in progress"
+    },
+    {
+      "machineId": "M06",
+      "date": "2026-12-22",
+      "shiftId": "S2",
+      "status": "Running",
+      "observedAt": "2026-12-22T18:00:00+05:30",
+      "relatedWorkOrderId": "WO-108",
+      "conditionNotes": "Operating normally"
+    }
+  ],
+  "workOrders": [
+    {
+      "id": "WO-101",
+      "productionDate": "2026-12-22",
+      "plantId": "PA",
+      "shiftId": "S2",
+      "lineId": "A-L1",
+      "product": "Control panel",
+      "targetUnits": 100,
+      "completedUnits": 80,
+      "rejectedUnits": 3,
+      "priority": "High",
+      "status": "Running",
+      "dueAt": "2026-12-22T20:00:00+05:30",
+      "operator": "Anita Rao",
+      "delayReason": null,
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Running"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 80,
+        "passedUnits": 77,
+        "rejectedUnits": 3,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-22T14:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-22T18:00:00+05:30",
+          "action": "Status recorded: Running",
+          "actor": "Shift supervisor"
+        }
+      ]
+    },
+    {
+      "id": "WO-102",
+      "productionDate": "2026-12-22",
+      "plantId": "PB",
+      "shiftId": "S1",
+      "lineId": "B-L1",
+      "product": "Chassis",
+      "targetUnits": 80,
+      "completedUnits": 20,
+      "rejectedUnits": 2,
+      "priority": "Urgent",
+      "status": "Delayed",
+      "dueAt": "2026-12-22T12:30:00+05:30",
+      "operator": "Vikram Shah",
+      "delayReason": "Hydraulic press M04 fault",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 20,
+        "passedUnits": 18,
+        "rejectedUnits": 2,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-22T06:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-22T14:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Hydraulic press M04 fault"
+        }
+      ]
+    },
+    {
+      "id": "WO-103",
+      "productionDate": "2026-12-22",
+      "plantId": "PA",
+      "shiftId": "S2",
+      "lineId": "A-L2",
+      "product": "Power module",
+      "targetUnits": 60,
+      "completedUnits": 0,
+      "rejectedUnits": 0,
+      "priority": "Normal",
+      "status": "Queued",
+      "dueAt": "2026-12-22T21:00:00+05:30",
+      "operator": "Neha Joshi",
+      "delayReason": null,
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Pending"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Pending"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 0,
+        "passedUnits": 0,
+        "rejectedUnits": 0,
+        "result": "Not started"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-22T14:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-22T18:00:00+05:30",
+          "action": "Status recorded: Queued",
+          "actor": "Shift supervisor"
+        }
+      ]
+    },
+    {
+      "id": "WO-104",
+      "productionDate": "2026-12-22",
+      "plantId": "PA",
+      "shiftId": "S1",
+      "lineId": "A-L2",
+      "product": "Rack assembly",
+      "targetUnits": 50,
+      "completedUnits": 50,
+      "rejectedUnits": 1,
+      "priority": "Normal",
+      "status": "Complete",
+      "dueAt": "2026-12-22T13:00:00+05:30",
+      "operator": "Neha Joshi",
+      "delayReason": null,
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Complete"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Complete"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 50,
+        "passedUnits": 49,
+        "rejectedUnits": 1,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-22T06:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-22T14:00:00+05:30",
+          "action": "Status recorded: Complete",
+          "actor": "Shift supervisor"
+        }
+      ]
+    },
+    {
+      "id": "WO-105",
+      "productionDate": "2026-12-22",
+      "plantId": "PA",
+      "shiftId": "S1",
+      "lineId": "A-L1",
+      "product": "Control enclosure",
+      "targetUnits": 160,
+      "completedUnits": 160,
+      "rejectedUnits": 5,
+      "priority": "Normal",
+      "status": "Complete",
+      "dueAt": "2026-12-22T13:45:00+05:30",
+      "operator": "Anita Rao",
+      "delayReason": null,
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Complete"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Complete"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 160,
+        "passedUnits": 155,
+        "rejectedUnits": 5,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-22T06:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-22T14:00:00+05:30",
+          "action": "Status recorded: Complete",
+          "actor": "Shift supervisor"
+        }
+      ]
+    },
+    {
+      "id": "WO-106",
+      "productionDate": "2026-12-22",
+      "plantId": "PA",
+      "shiftId": "S2",
+      "lineId": "A-L1",
+      "product": "Mounting bracket",
+      "targetUnits": 130,
+      "completedUnits": 90,
+      "rejectedUnits": 3,
+      "priority": "High",
+      "status": "Running",
+      "dueAt": "2026-12-22T17:00:00+05:30",
+      "operator": "Rahul Patil",
+      "delayReason": null,
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Running"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 90,
+        "passedUnits": 87,
+        "rejectedUnits": 3,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-22T14:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-22T18:00:00+05:30",
+          "action": "Status recorded: Running",
+          "actor": "Shift supervisor"
+        }
+      ]
+    },
+    {
+      "id": "WO-107",
+      "productionDate": "2026-12-22",
+      "plantId": "PB",
+      "shiftId": "S1",
+      "lineId": "B-L2",
+      "product": "Battery housing",
+      "targetUnits": 120,
+      "completedUnits": 120,
+      "rejectedUnits": 2,
+      "priority": "Normal",
+      "status": "Complete",
+      "dueAt": "2026-12-22T13:45:00+05:30",
+      "operator": "Meera Desai",
+      "delayReason": null,
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Complete"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Complete"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 120,
+        "passedUnits": 118,
+        "rejectedUnits": 2,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-22T06:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-22T14:00:00+05:30",
+          "action": "Status recorded: Complete",
+          "actor": "Shift supervisor"
+        }
+      ]
+    },
+    {
+      "id": "WO-108",
+      "productionDate": "2026-12-22",
+      "plantId": "PB",
+      "shiftId": "S2",
+      "lineId": "B-L2",
+      "product": "Terminal housing",
+      "targetUnits": 100,
+      "completedUnits": 100,
+      "rejectedUnits": 1,
+      "priority": "Normal",
+      "status": "Complete",
+      "dueAt": "2026-12-22T21:00:00+05:30",
+      "operator": "Meera Desai",
+      "delayReason": null,
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Complete"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Complete"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 100,
+        "passedUnits": 99,
+        "rejectedUnits": 1,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-22T14:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-22T18:00:00+05:30",
+          "action": "Status recorded: Complete",
+          "actor": "Shift supervisor"
+        }
+      ]
+    },
+    {
+      "id": "WO-201",
+      "productionDate": "2026-12-20",
+      "plantId": "PA",
+      "shiftId": "S1",
+      "lineId": "A-L1",
+      "product": "Control enclosure",
+      "targetUnits": 210,
+      "completedUnits": 195,
+      "rejectedUnits": 4,
+      "priority": "Normal",
+      "status": "Delayed",
+      "dueAt": "2026-12-20T13:30:00+05:30",
+      "operator": "Anita Rao",
+      "delayReason": "Remaining quantity carried forward",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 195,
+        "passedUnits": 191,
+        "rejectedUnits": 4,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-20T06:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-20T14:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Remaining quantity carried forward"
+        }
+      ]
+    },
+    {
+      "id": "WO-202",
+      "productionDate": "2026-12-20",
+      "plantId": "PA",
+      "shiftId": "S2",
+      "lineId": "A-L2",
+      "product": "Power module",
+      "targetUnits": 270,
+      "completedUnits": 235,
+      "rejectedUnits": 6,
+      "priority": "Normal",
+      "status": "Delayed",
+      "dueAt": "2026-12-20T21:00:00+05:30",
+      "operator": "Neha Joshi",
+      "delayReason": "Remaining quantity carried forward",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 235,
+        "passedUnits": 229,
+        "rejectedUnits": 6,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-20T14:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-20T22:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Remaining quantity carried forward"
+        }
+      ]
+    },
+    {
+      "id": "WO-203",
+      "productionDate": "2026-12-20",
+      "plantId": "PB",
+      "shiftId": "S1",
+      "lineId": "B-L1",
+      "product": "Chassis",
+      "targetUnits": 140,
+      "completedUnits": 125,
+      "rejectedUnits": 3,
+      "priority": "Normal",
+      "status": "Delayed",
+      "dueAt": "2026-12-20T13:30:00+05:30",
+      "operator": "Vikram Shah",
+      "delayReason": "Remaining quantity carried forward",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 125,
+        "passedUnits": 122,
+        "rejectedUnits": 3,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-20T06:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-20T14:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Remaining quantity carried forward"
+        }
+      ]
+    },
+    {
+      "id": "WO-204",
+      "productionDate": "2026-12-20",
+      "plantId": "PB",
+      "shiftId": "S2",
+      "lineId": "B-L2",
+      "product": "Terminal housing",
+      "targetUnits": 140,
+      "completedUnits": 130,
+      "rejectedUnits": 3,
+      "priority": "Normal",
+      "status": "Delayed",
+      "dueAt": "2026-12-20T21:00:00+05:30",
+      "operator": "Meera Desai",
+      "delayReason": "Remaining quantity carried forward",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 130,
+        "passedUnits": 127,
+        "rejectedUnits": 3,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-20T14:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-20T22:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Remaining quantity carried forward"
+        }
+      ]
+    },
+    {
+      "id": "WO-205",
+      "productionDate": "2026-12-21",
+      "plantId": "PA",
+      "shiftId": "S1",
+      "lineId": "A-L1",
+      "product": "Control enclosure",
+      "targetUnits": 220,
+      "completedUnits": 205,
+      "rejectedUnits": 3,
+      "priority": "Normal",
+      "status": "Delayed",
+      "dueAt": "2026-12-21T13:30:00+05:30",
+      "operator": "Anita Rao",
+      "delayReason": "Remaining quantity carried forward",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 205,
+        "passedUnits": 202,
+        "rejectedUnits": 3,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-21T06:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-21T14:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Remaining quantity carried forward"
+        }
+      ]
+    },
+    {
+      "id": "WO-206",
+      "productionDate": "2026-12-21",
+      "plantId": "PA",
+      "shiftId": "S2",
+      "lineId": "A-L2",
+      "product": "Power module",
+      "targetUnits": 280,
+      "completedUnits": 255,
+      "rejectedUnits": 4,
+      "priority": "Normal",
+      "status": "Delayed",
+      "dueAt": "2026-12-21T21:00:00+05:30",
+      "operator": "Neha Joshi",
+      "delayReason": "Remaining quantity carried forward",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 255,
+        "passedUnits": 251,
+        "rejectedUnits": 4,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-21T14:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-21T22:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Remaining quantity carried forward"
+        }
+      ]
+    },
+    {
+      "id": "WO-207",
+      "productionDate": "2026-12-21",
+      "plantId": "PB",
+      "shiftId": "S1",
+      "lineId": "B-L1",
+      "product": "Chassis",
+      "targetUnits": 150,
+      "completedUnits": 140,
+      "rejectedUnits": 2,
+      "priority": "Normal",
+      "status": "Delayed",
+      "dueAt": "2026-12-21T13:30:00+05:30",
+      "operator": "Vikram Shah",
+      "delayReason": "Remaining quantity carried forward",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 140,
+        "passedUnits": 138,
+        "rejectedUnits": 2,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-21T06:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-21T14:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Remaining quantity carried forward"
+        }
+      ]
+    },
+    {
+      "id": "WO-208",
+      "productionDate": "2026-12-21",
+      "plantId": "PB",
+      "shiftId": "S2",
+      "lineId": "B-L2",
+      "product": "Terminal housing",
+      "targetUnits": 150,
+      "completedUnits": 145,
+      "rejectedUnits": 2,
+      "priority": "Normal",
+      "status": "Delayed",
+      "dueAt": "2026-12-21T21:00:00+05:30",
+      "operator": "Meera Desai",
+      "delayReason": "Remaining quantity carried forward",
+      "operations": [
+        {
+          "sequence": 1,
+          "name": "Preparation",
+          "status": "Complete"
+        },
+        {
+          "sequence": 2,
+          "name": "Fabrication / assembly",
+          "status": "Paused"
+        },
+        {
+          "sequence": 3,
+          "name": "Quality inspection",
+          "status": "Pending"
+        }
+      ],
+      "qualityChecks": {
+        "inspectedUnits": 145,
+        "passedUnits": 143,
+        "rejectedUnits": 2,
+        "result": "Rejections recorded"
+      },
+      "activityHistory": [
+        {
+          "timestamp": "2026-12-21T14:00:00+05:30",
+          "action": "Order assigned",
+          "actor": "Shift supervisor"
+        },
+        {
+          "timestamp": "2026-12-21T22:00:00+05:30",
+          "action": "Status recorded: Delayed",
+          "actor": "Shift supervisor",
+          "reason": "Remaining quantity carried forward"
+        }
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "id": "AL-001",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "plantId": "PB",
+      "severity": "Critical",
+      "message": "Hydraulic press M04 fault detected",
+      "referenceType": "machine",
+      "referenceId": "M04",
+      "relatedWorkOrderId": "WO-102",
+      "timestamp": "2026-12-22T11:45:00+05:30",
+      "acknowledged": false,
+      "acknowledgedAt": null
+    },
+    {
+      "id": "AL-002",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "plantId": "PB",
+      "severity": "High",
+      "message": "WO-102 is overdue",
+      "referenceType": "workOrder",
+      "referenceId": "WO-102",
+      "relatedWorkOrderId": "WO-102",
+      "timestamp": "2026-12-22T12:45:00+05:30",
+      "acknowledged": false,
+      "acknowledgedAt": null
+    },
+    {
+      "id": "AL-003",
+      "date": "2026-12-22",
+      "shiftId": "S1",
+      "plantId": "PB",
+      "severity": "Info",
+      "message": "M05 scheduled maintenance started",
+      "referenceType": "machine",
+      "referenceId": "M05",
+      "relatedWorkOrderId": null,
+      "timestamp": "2026-12-22T08:00:00+05:30",
+      "acknowledged": true,
+      "acknowledgedAt": "2026-12-22T08:10:00+05:30"
+    },
+    {
+      "id": "AL-004",
+      "date": "2026-12-22",
+      "shiftId": "S2",
+      "plantId": "PA",
+      "severity": "High",
+      "message": "WO-106 is overdue",
+      "referenceType": "workOrder",
+      "referenceId": "WO-106",
+      "relatedWorkOrderId": "WO-106",
+      "timestamp": "2026-12-22T17:15:00+05:30",
+      "acknowledged": false,
+      "acknowledgedAt": null
+    }
+  ],
+  "expectedKpis": {
+    "allPlantsAllShifts": {
+      "planned": 800,
+      "completed": 620,
+      "rejected": 17,
+      "good": 603,
+      "shortfall": 180,
+      "achievementPct": 77.5,
+      "rejectionPct": 2.74,
+      "activeOrders": 3,
+      "overdueOrders": 2,
+      "totalMachines": 6,
+      "availableMachines": 4,
+      "availabilityPct": 66.67,
+      "unacknowledgedAlerts": 3
+    },
+    "plantA": {
+      "planned": 500,
+      "completed": 380,
+      "rejected": 12,
+      "good": 368,
+      "shortfall": 120,
+      "achievementPct": 76.0,
+      "rejectionPct": 3.16,
+      "activeOrders": 2,
+      "overdueOrders": 1,
+      "totalMachines": 3,
+      "availableMachines": 3,
+      "availabilityPct": 100.0,
+      "unacknowledgedAlerts": 1
+    },
+    "plantB": {
+      "planned": 300,
+      "completed": 240,
+      "rejected": 5,
+      "good": 235,
+      "shortfall": 60,
+      "achievementPct": 80.0,
+      "rejectionPct": 2.08,
+      "activeOrders": 1,
+      "overdueOrders": 1,
+      "totalMachines": 3,
+      "availableMachines": 1,
+      "availabilityPct": 33.33,
+      "unacknowledgedAlerts": 2
+    },
+    "shiftA": {
+      "planned": 410,
+      "completed": 350,
+      "rejected": 10,
+      "good": 340,
+      "shortfall": 60,
+      "achievementPct": 85.37,
+      "rejectionPct": 2.86,
+      "activeOrders": 1,
+      "overdueOrders": 1,
+      "totalMachines": 6,
+      "availableMachines": 4,
+      "availabilityPct": 66.67,
+      "unacknowledgedAlerts": 2
+    },
+    "shiftB": {
+      "planned": 390,
+      "completed": 270,
+      "rejected": 7,
+      "good": 263,
+      "shortfall": 120,
+      "achievementPct": 69.23,
+      "rejectionPct": 2.59,
+      "activeOrders": 2,
+      "overdueOrders": 1,
+      "totalMachines": 6,
+      "availableMachines": 4,
+      "availabilityPct": 66.67,
+      "unacknowledgedAlerts": 1
+    },
+    "trendAllPlantsAllShifts": [
+      {
+        "date": "2026-12-20",
+        "planned": 760,
+        "completed": 685,
+        "rejected": 16,
+        "good": 669,
+        "shortfall": 75,
+        "achievementPct": 90.13,
+        "rejectionPct": 2.34,
+        "activeOrders": 4,
+        "overdueOrders": 4,
+        "totalMachines": 6,
+        "availableMachines": 5,
+        "availabilityPct": 83.33,
+        "unacknowledgedAlerts": 0
+      },
+      {
+        "date": "2026-12-21",
+        "planned": 800,
+        "completed": 745,
+        "rejected": 11,
+        "good": 734,
+        "shortfall": 55,
+        "achievementPct": 93.13,
+        "rejectionPct": 1.48,
+        "activeOrders": 4,
+        "overdueOrders": 4,
+        "totalMachines": 6,
+        "availableMachines": 5,
+        "availabilityPct": 83.33,
+        "unacknowledgedAlerts": 0
+      },
+      {
+        "date": "2026-12-22",
+        "planned": 800,
+        "completed": 620,
+        "rejected": 17,
+        "good": 603,
+        "shortfall": 180,
+        "achievementPct": 77.5,
+        "rejectionPct": 2.74,
+        "activeOrders": 3,
+        "overdueOrders": 2,
+        "totalMachines": 6,
+        "availableMachines": 4,
+        "availabilityPct": 66.67,
+        "unacknowledgedAlerts": 3
+      }
+    ]
+  }
+}

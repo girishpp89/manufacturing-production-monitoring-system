@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/*
+ * Phase 1 baseline only. The full semantic token layer from docs/DESIGN.md
+ * (status colours, type scale, radii, spacing) is implemented in Phase 2.
+ */
+:root {
+  --color-background: #f8fafc;
+  --color-on-background: #0f172a;
+  --color-primary: #0f766e;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --color-background: var(--color-background);
+  --color-on-background: var(--color-on-background);
+  --color-primary: var(--color-primary);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-on-background);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

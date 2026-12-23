@@ -1,0 +1,55 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import { TemporaryNav } from "@/components/layout/TemporaryNav";
+import "./globals.css";
+
+// next/font downloads these at build time and serves them from this app,
+// so the browser never requests fonts from Google at runtime.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["500"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "ProdMon OS",
+    template: "%s · ProdMon OS",
+  },
+  description:
+    "Production monitoring for supervisors: KPIs, machines, work orders and alerts. Fictional demo data.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0F766E",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en-IN" className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+      <body className="min-h-dvh">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+        >
+          Skip to main content
+        </a>
+        {/* Phase 1 placeholder navigation; replaced by the responsive shell in Phase 3. */}
+        <TemporaryNav />
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8">
+          {children}
+        </main>
+      </body>
+    </html>
+  );
+}
