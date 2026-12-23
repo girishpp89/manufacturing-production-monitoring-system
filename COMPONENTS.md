@@ -71,8 +71,8 @@ Every state is shown with **text and an icon**, never colour alone.
 
 | Component | Props / use | Notes |
 | --- | --- | --- |
-| `PrimaryNav` | none; rendered once in the root layout | One `<nav aria-label="Primary">`: a bottom bar below 768px, a 72px rail at 768–1279px, a 240px sidebar from 1280px. Has `aria-current`, links that keep the global filters, and an alert count (the full label is the accessible name). |
-| `PageHeader` | `title`, `shortTitle?` (shown below 768px), `description?`, `showFilters?` (default true), `back?: {href, label}`, `actions?` | Holds the page's single h1, the global filters (inline from 768px, a Filters sheet below), and the alert bell. |
+| `PrimaryNav` | none; rendered once in the console layout (`app/(console)/layout.tsx`) | One `<nav aria-label="Primary">`: a bottom bar below 768px, a 72px rail at 768–1279px, a 240px sidebar from 1280px. Has `aria-current`, links that keep the global filters, and an alert count (the full label is the accessible name). The footer holds the signed-in identity and Log out (sidebar) or a Log out icon button (rail). |
+| `PageHeader` | `title`, `shortTitle?` (shown below 768px), `description?`, `showFilters?` (default true), `back?: {href, label}`, `actions?` | Holds the page's single h1, the global filters (inline from 768px, an icon-only Filters sheet button below), the phone account button (Log out) and the alert bell. On phones the filter context is its own full-width row under the title. |
 | `PageBody` | `children`, `className?` | Content container with the same max width and gutters as the header. |
 | `GlobalFilterBar` / `MobileFilterSheet` | used by `PageHeader` | Native selects with screen-reader-only labels. The sheet stages a draft: Apply commits, close discards. |
 | `useGlobalFilters()` | returns `{ filters, invalid, setFilters, resetFilters }` | Reads and writes `?plant=&shift=&date=` with `router.replace`. Must be called inside `<Suspense>`. |
@@ -108,3 +108,15 @@ Every state is shown with **text and an icon**, never colour alone.
 | `utils/alerts` | `sortAlerts`, `alertsInScope`, `parseAlertListFilters`, `filterAlerts`, `unacknowledgedBySeverity` | Ordering, scope and list filters in one place. |
 
 The Phase 3 `RouteShell` placeholder was removed once every route had its real screen.
+
+## Demo sign-in (post-submission)
+
+| Component | Props / use | Notes |
+| --- | --- | --- |
+| `lib/auth.ts` | `DEMO_CREDENTIALS`, `checkCredentials`, `safeNextPath`, `loginHref`, `startSession` / `endSession` / `hasSession`, `navigateTo` | The single source for the demo account and the session cookie (`prodmon-os-session`, 7 days). Not security: the credentials are public and checked in the browser. |
+| `proxy.ts` | Next.js proxy | Signed out → `/login?next=<page and filters>`; signed in on `/login` → back to `next`. |
+| `LoginShowcase` | none (server) | Left panel: original SVG floor schematic and stat cards computed from the seed for the default context with the dashboard's selectors (`computeKpis`, `machineStates`). Collapses to a headline band below 1024px. |
+| `LoginForm` | none (reads `?next=` on submit) | Username, password with a show/hide toggle (`aria-pressed`), inline errors, a form-level alert for wrong credentials, and the demo-credentials hint with "Fill in demo credentials". |
+| `SignedOutNotice` | none (reads `?signedOut=1`) | Polite status after Log out. |
+| `LogoutControl` | `trigger`: `"sidebar"` / `"rail"` / `"header"`, `className?` | Three triggers, one `ConfirmationDialog` showing who is signed in. Confirm ends the session; saved demo edits are kept. |
+| `SessionGuard` | none (console layout) | Re-checks the cookie on mount and on `pageshow`, so a page restored by Back after Log out goes to sign in. |

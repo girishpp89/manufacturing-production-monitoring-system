@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { LogoutControl } from "@/components/auth/LogoutControl";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useGlobalFilters } from "@/hooks/useGlobalFilters";
 import { cx } from "@/lib/cx";
@@ -16,7 +17,8 @@ import { BrandMark } from "./BrandMark";
  * One navigation landmark, restyled by CSS per breakpoint (no duplicated menus):
  *   <768px      fixed 64px bottom bar, full labels, safe-area padding
  *   768–1279px  fixed 72px left rail, short labels ("Dash", "Orders")
- *   ≥1280px     fixed 240px sidebar with brand and supervisor footer
+ *   ≥1280px     fixed 240px sidebar with brand and supervisor footer (identity + Log out)
+ * On phones Log out lives in the page header's account button (the bottom bar has 4 tabs).
  * Links carry the global filters so context is kept between modules.
  */
 
@@ -99,16 +101,12 @@ function NavView({ pathname, filters, alertCount }: NavViewProps) {
         })}
       </ul>
 
-      {/* Static role statement from the approved sidebar. Not a control: there is no sign-in. */}
+      {/* Signed-in identity from the approved sidebar footer, with Log out (demo sign-in). */}
       <div className="mt-auto hidden border-t border-border md:block">
-        <div className="hidden bg-surface-subtle px-4 py-4 xl:block">
-          <p className="text-label text-on-surface">Shift Supervisor</p>
-          <p className="text-caption text-on-surface-secondary">Monitor · Update Orders · Ack Alerts</p>
+        <LogoutControl trigger="sidebar" className="hidden bg-surface-subtle px-4 py-4 xl:block" />
+        <div className="flex justify-center py-3 xl:hidden">
+          <LogoutControl trigger="rail" />
         </div>
-        <p className="flex justify-center py-4 text-on-surface-secondary xl:hidden">
-          <Icon name="manageAccounts" size={24} />
-          <span className="sr-only">Signed in as the demo shift supervisor (no authentication)</span>
-        </p>
       </div>
     </nav>
   );

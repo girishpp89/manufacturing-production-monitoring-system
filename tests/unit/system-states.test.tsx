@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import RouteError from "@/app/error";
+import RouteError from "@/app/(console)/error";
 import GlobalError from "@/app/global-error";
 import { Dialog } from "@/components/ui/Dialog";
 import { loadSeed, SeedValidationError } from "@/lib/seed";

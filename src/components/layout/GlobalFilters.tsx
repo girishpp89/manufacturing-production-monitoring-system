@@ -121,17 +121,19 @@ export function MobileFilterSheet({ filters, onApply, className }: FilterSheetPr
     <>
       <Button
         icon="tune"
-        className={cx("max-md:gap-1.5 max-md:px-3 max-[359px]:w-11 max-[359px]:px-0", className)}
+        // Icon-only on phones (the header also holds the account button and bell); the
+        // accessible name and the change count stay.
+        className={cx("max-md:relative max-md:w-11 max-md:px-0", className)}
         disabled={filters === null}
         aria-haspopup="dialog"
         aria-label={count > 0 ? `Filters, ${count} changed from default` : "Filters"}
         onClick={() => setDraft(current)}
       >
-        <span className="max-[359px]:sr-only">Filters</span>
+        <span className="max-md:sr-only">Filters</span>
         {count > 0 ? (
           <span
             aria-hidden="true"
-            className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-caption text-on-primary tabular"
+            className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-caption text-on-primary tabular max-md:absolute max-md:-top-2 max-md:-right-2 max-md:ml-0"
           >
             {count}
           </span>

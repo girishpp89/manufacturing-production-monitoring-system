@@ -8,6 +8,8 @@ export const routes = {
   workOrders: "/work-orders",
   workOrder: (id: string) => `/work-orders/${encodeURIComponent(id)}`,
   alerts: "/alerts",
+  /** Demo sign-in (outside the console shell; see src/lib/auth.ts). */
+  login: "/login",
 } as const;
 
 /** Query parameters shared across modules (drawers and list presets live in the URL). */

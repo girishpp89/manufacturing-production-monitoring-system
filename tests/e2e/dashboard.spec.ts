@@ -152,9 +152,19 @@ test("layout follows the frames: alerts before orders when stacked, plants two-u
   const [a, b] = [(await plants.nth(0).boundingBox())!, (await plants.nth(1).boundingBox())!];
   expect(Math.abs(a.y - b.y)).toBeLessThan(2);
 
-  // Phone header: the filter context fits on one line at 390px, as in the mobile frames.
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const context = page.locator("header p").filter({ hasText: "All Shifts" }).filter({ visible: true });
-  expect((await context.boundingBox())!.height).toBeLessThanOrEqual(16);
+  // Phone header: the filter context is one full, untruncated line (own row under the title
+  // since the account button was added), at 390px as in the mobile frames and down to 320px.
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const context = page.locator("header p").filter({ hasText: "All Shifts" }).filter({ visible: true });
+    const line = await context.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        textHeight: el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+        clipped: el.scrollWidth > el.clientWidth,
+      };
+    });
+    expect(line, `${width}px`).toEqual({ textHeight: 16, clipped: false });
+  }
 });

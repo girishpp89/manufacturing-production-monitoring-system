@@ -2,7 +2,7 @@
 
 A responsive frontend for production supervisors. It covers plant KPIs, machine status, work orders and alerts, built on **fictional local data**, with no backend.
 
-> **Status:** submission candidate (Phase 12). All four modules are complete: the dashboard (`/`), machines (`/machines`), work orders (`/work-orders`, `/work-orders/[id]`, with the status update and delay-reason flow) and alerts (`/alerts`, with details and acknowledgement). See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
+> **Status:** submission candidate (Phase 12), plus a demo sign-in added afterwards at the owner's request. All four modules are complete: the dashboard (`/`), machines (`/machines`), work orders (`/work-orders`, `/work-orders/[id]`, with the status update and delay-reason flow) and alerts (`/alerts`, with details and acknowledgement). See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
 
 ## Prerequisites
 
@@ -27,6 +27,20 @@ npm run build && npm run start  # production build and server
 
 **Windows note:** if `npm test` reports *"Vitest failed to find the current suite"* for every file, the terminal opened the project with a lowercase drive letter (e.g. `d:\...`, which VS Code's terminal sometimes does). Vitest then loads two copies of itself. `cd` into the project with an uppercase drive letter (`cd D:\...`) and run it again.
 
+## Demo sign-in
+
+The app opens on a sign-in page for the Shift Supervisor. Use the demo account shown on that page:
+
+| Username | Password |
+| --- | --- |
+| `supervisor` | `Shift@2026` |
+
+- "Fill in demo credentials" on the sign-in page fills both fields.
+- A link to any page while signed out (for example `/alerts?date=2026-12-21`) opens sign-in first, then returns to that exact page and filters.
+- **Log out**: the sidebar footer (desktop), the icon at the bottom of the rail (tablet), or the account button in the page header (phones). Logging out keeps your saved demo edits.
+- You stay signed in for 7 days or until you log out (cookie `prodmon-os-session`).
+- **This is a demo gate, not security.** The credentials are public, checked in the browser, and the session is a plain cookie that a Next.js proxy checks before each page. There is no user database, password storage or server-side session.
+
 ## Demo data
 
 - The seed is `data/Production_Monitoring_Mock_Data.json`. The app treats it as read-only and never modifies it.
@@ -41,7 +55,7 @@ Next.js 16.5 (App Router, Cache Components) · React 19.3 · TypeScript 5.9 (str
 
 The Inter and JetBrains Mono fonts are self-hosted through `next/font`: they're downloaded at build time, so the browser never requests them from Google.
 
-Icons are 38 [Material Symbols](https://github.com/google/material-design-icons) Outlined paths (Apache License 2.0, © Google). They were copied from `@material-symbols/svg-400@0.51.0` into `src/components/ui/icon-paths.ts`, so the app has no icon font or runtime icon package.
+Icons are 44 [Material Symbols](https://github.com/google/material-design-icons) Outlined paths (Apache License 2.0, © Google). They were copied from `@material-symbols/svg-400@0.51.0` into `src/components/ui/icon-paths.ts`, so the app has no icon font or runtime icon package.
 
 ## Project layout
 
@@ -82,6 +96,7 @@ All images in [`screenshots/`](screenshots/) are captured from the running produ
 
 | Area | Files |
 | --- | --- |
+| Sign-in | `login-{desktop-1440,tablet-768,mobile-390,mobile-320}`, `login-error-desktop-1440` (wrong password), `logout-confirm-desktop-1440`, `logout-confirm-mobile-390` |
 | Dashboard | `dashboard-desktop-1440`, `dashboard-tablet-768`, `dashboard-mobile-390`, `dashboard-mobile-320`, `dashboard-plant-b-desktop-1440` (filtered), `dashboard-trend-table-desktop-1440` (chart data table) |
 | Machines | `machines-{desktop-1440,tablet-768,mobile-390}`, `machine-inspection-desktop-1440`, `machine-inspection-mobile-390`, `machine-inspection-from-floor-svg-desktop-1440` (M04 opened from the schematic with the keyboard) |
 | Work orders | `work-orders-{desktop-1440,tablet-768,mobile-390}`, `work-orders-no-results-desktop-1440`, `work-order-detail-{desktop-1440,tablet-768,mobile-390}`, `work-order-update-desktop-1440`, `work-order-update-mobile-390`, `work-order-update-validation-mobile-390` (blank reason rejected), `work-order-saved-history-desktop-1440` (saved reason, history entry, toast), `work-order-not-found-desktop-1440` |
@@ -103,14 +118,14 @@ The persona, journey and workflows in `docs/` are scenario-based assumptions wri
 
 ## Test evidence
 
-Results from the Phase 11 release-candidate run and the Phase 12 recheck (details and history in [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md)):
+Lint, typecheck, unit, build and browser results are from the latest run, after the demo sign-in was added (23 Dec 2026). The fresh-clone check was done in Phases 11–12. Details and history are in [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
 
 | Check | Result |
 | --- | --- |
 | `npm run lint`, `npm run typecheck` | Pass |
-| `npm test` (Vitest: KPIs against all `expectedKpis`, overdue, snapshots, transitions, persistence, components) | 200/200 passed |
+| `npm test` (Vitest: KPIs against all `expectedKpis`, overdue, snapshots, transitions, persistence, components, demo sign-in) | 222/222 passed |
 | `npm run build` | Pass, no warnings |
-| `npm run test:e2e` (Playwright: desktop 1440, tablet 768, mobile 390, plus 320px checks; flows, accessibility audits, keyboard sweeps, system states) | 218 passed, 34 skipped by design (checks that only apply at certain widths, or that set their own widths and run once), 0 failed |
+| `npm run test:e2e` (Playwright: desktop 1440, tablet 768, mobile 390, plus 320px checks; flows, accessibility audits, keyboard sweeps, system states) | 239 passed, 34 skipped by design (checks that only apply at certain widths, or that set their own widths and run once), 0 failed |
 | Fresh `git clone` + `npm ci` + all of the above | Pass |
 | Visual and console checks at 320, 390, 768, 1024, 1280, 1440, 1920 and breakpoint edges | No page overflow, no clipped tables, no console errors |
 
@@ -125,7 +140,7 @@ Results from the Phase 11 release-candidate run and the Phase 12 recheck (detail
 
 ## Known limitations and deferred work
 
-- No backend, authentication, roles, real-time data or machine control (out of scope). Edits are local simulations saved in this browser only.
+- No backend, real authentication, roles, real-time data or machine control (out of scope). The sign-in is a demo gate only (see Demo sign-in). Edits are local simulations saved in this browser only.
 - There is no in-app "reset demo data" control; clear the `prodmon-os:demo-overrides` localStorage key instead.
 - Some designed values differ in the app because the JSON wins: alert times, due times, lines, condition notes and copy. A few layouts differ on purpose (for example, the phone floor schematic stacks plants). See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) Phases 0 and 10.
 - No tablet or phone frames existed for work orders, work-order detail or alerts; those screens follow the patterns of the frames that do exist.

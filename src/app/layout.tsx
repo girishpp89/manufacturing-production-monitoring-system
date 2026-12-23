@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { StorageNotice } from "@/components/feedback/StorageNotice";
 import { ToastProvider } from "@/components/feedback/Toast";
 import { AppDataProvider } from "@/context/AppDataProvider";
-import { PrimaryNav } from "@/components/layout/PrimaryNav";
 import "./globals.css";
 
 // next/font downloads these at build time and serves them from this app,
@@ -48,22 +46,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <AppDataProvider>
           <ToastProvider>
-            <PrimaryNav />
-            {/* Offset for the fixed navigation: bottom bar (<768px), rail (768–1279px), sidebar (≥1280px). */}
-            <main
-              id="main-content"
-              tabIndex={-1}
-              className="min-h-dvh min-w-0 pb-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] focus:outline-none md:pb-0 md:pl-rail xl:pl-sidebar"
-            >
-              <StorageNotice />
-              {/* Pages render skeletons until client data loads; without JavaScript, say why. */}
-              <noscript>
-                <p className="border-b border-warning-border bg-warning-bg px-4 py-2 text-body text-on-surface md:px-6 xl:px-8">
-                  ProdMon OS needs JavaScript to load the demo data, filters and actions. Turn on JavaScript and reload the page.
-                </p>
-              </noscript>
-              {children}
-            </main>
+            {/* The console shell (navigation + <main>) lives in app/(console)/layout.tsx; the
+                login page renders its own <main>. Both use id="main-content" for the skip link. */}
+            {children}
           </ToastProvider>
         </AppDataProvider>
       </body>

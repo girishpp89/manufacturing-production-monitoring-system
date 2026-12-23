@@ -46,6 +46,15 @@ const SCENARIOS: Scenario[] = [
     },
   },
   { name: "page not found", path: "/does-not-exist" },
+  {
+    name: "log out dialog",
+    path: "/",
+    open: async (page) => {
+      // Sidebar (≥1280px), rail (768–1279px) or the phone header's account button.
+      await page.getByRole("button", { name: /^(Log out|Log out \(Shift Supervisor\)|Account: Shift Supervisor)$/ }).filter({ visible: true }).first().click();
+      await expect(page.getByRole("dialog", { name: "Log out of ProdMon OS?" })).toBeVisible();
+    },
+  },
 ];
 
 test.beforeEach(async ({ page }) => {

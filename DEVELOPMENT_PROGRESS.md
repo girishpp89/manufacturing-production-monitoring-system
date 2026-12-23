@@ -828,3 +828,47 @@ These are single measurements on one machine against localhost, so treat them as
 
 - Before the first push, the author and committer email on every commit was changed to the owner's GitHub noreply address, at the owner's request, so the work email isn't published. File contents were unchanged and verified against a backup, which was then deleted. Every commit ID changed, so the IDs in this file are the rewritten ones (Phase 1 `75f33b7` … Phase 10 `084e618`, Phase 11 `3049ead`, Phase 12 `2809877`).
 - The GitHub repository already had a one-line starter README; it was merged with the project README kept (no force push).
+
+---
+
+## Post-submission change: demo sign-in (23 Dec 2026)
+
+Requested by the owner after Phase 12: a sign-in page for the Shift Supervisor with dummy credentials shown as a hint, laid out like a supplied reference (illustrated panel left, sign-in card right, with a project-related graphic), and Log out after signing in. CLAUDE.md lists authentication as out of scope, so this is built and labelled as a **demo gate, not security**. The plan was approved before work started.
+
+### Owner decisions
+
+| Question | Decision |
+| --- | --- |
+| Visual style | Reference layout in ProdMon style: flat teal, solid cards, design-system inputs. The reference's gradient, glass cards and pill inputs are not used (DESIGN.md forbids them). |
+| Log out on phones | Account button in the page header (the bottom bar keeps 4 tabs). |
+| Session and credentials | `supervisor` / `Shift@2026`; signed in until Log out (7-day cookie). |
+
+### What was built
+
+- `src/lib/auth.ts`: demo account, cookie session, `safeNextPath` (same-origin paths only), full-page `navigateTo` after sign in/out.
+- `src/proxy.ts`: signed out → `/login?next=…`; signed in on `/login` → back to `next`.
+- Route group `src/app/(console)/` (URLs unchanged) holds the console pages with the navigation layout. The root layout keeps the document, skip link and providers. A console `not-found.tsx` keeps the navigation for `notFound()`; the root one covers unmatched URLs. Shared `NotFoundView`.
+- `/login`: `LoginShowcase` (original SVG schematic and three stat cards computed from the seed: availability 4/6, overdue 2, achievement 77.5%, captioned as a demo snapshot), `LoginForm`, `SignedOutNotice`.
+- Log out: `LogoutControl` in the sidebar footer, rail and phone header, with one confirmation dialog. `SessionGuard` re-checks on `pageshow` (Back after Log out).
+- Six Material Symbols paths added (login, logout, visibility, visibilityOff, person, lock), copied from `@material-symbols/svg-400@0.51.0` (44 icons now).
+
+### Deviations and why
+
+- The reference's "Forgot password", "Change password with a reset key" and "Create account" links are omitted: they would be dead links (CLAUDE.md: no placeholder controls).
+- The Sign in button stays enabled and explains missing or wrong input inline, instead of staying disabled until the fields are filled.
+- Phone header: the new account button left too little room (the title "Work Orders" wrapped and the filter context was cut off at 390px). The Filters button is now icon-only on phones (count badge and accessible name kept), and the filter context moved to its own full-width row under the title. It now fits on one line from 320px (it used to wrap there); the header is 20px taller on phones. The brand tile is hidden below 360px.
+
+### Also in this change
+
+- `src/app/(console)/work-orders/[id]/page.tsx`: `export const instant = false`, fixing the dev-overlay "URL data outside of Suspense" error (committed separately first).
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 222/222 passed (22 new in `tests/unit/auth.test.tsx`) |
+| `npm run build` | Pass, no warnings; proxy listed; 26 static pages |
+| `npm run test:e2e` (2 workers) | 239 passed, 34 skipped by design, 0 failed. The first run had 1 failure: the Phase 10 phone-header test measured the old layout. It was updated to check one untruncated line at 390 and 320px. New `auth.spec.ts` (18) covers deep-link redirect and return, errors, the hint, `/login` while signed in, Log out cancel/confirm, Back after Log out, the 404 status, and audits plus overflow on the sign-in page. The accessibility sweep now includes the Log out dialog. |
+| Dev server (`npm run dev`) | `/login` and all console pages at 1440 and 390: 0 console messages, no dev-overlay issues |
+| Screenshots | All recaptured signed in, plus 7 sign-in and Log out images (39 in total). No overflow or console errors; the not-found capture logs only its intended 404 document status. |

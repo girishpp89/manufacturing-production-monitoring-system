@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { SESSION_COOKIE, SESSION_VALUE } from "./src/lib/auth";
 
 const PORT = 3100;
 const baseURL = `http://localhost:${PORT}`;
@@ -17,6 +18,14 @@ export default defineConfig({
     trace: "retain-on-failure",
     timezoneId: "Asia/Kolkata",
     locale: "en-IN",
+    // Every test starts signed in to the demo (tests/e2e/auth.spec.ts clears this to cover
+    // the sign-in and Log out flows).
+    storageState: {
+      cookies: [
+        { name: SESSION_COOKIE, value: SESSION_VALUE, domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
+      ],
+      origins: [],
+    },
   },
   projects: [
     {
