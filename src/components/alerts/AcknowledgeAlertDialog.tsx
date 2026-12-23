@@ -71,21 +71,21 @@ export function AcknowledgeAlertDialog({ alert, onClose, returnFocusRef }: Ackno
         <div className="flex flex-col gap-4">
           <dl className="grid gap-3 rounded-card border border-border bg-surface-subtle p-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <dt className="text-caption text-on-surface-secondary">Alert</dt>
+              <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">Alert</dt>
               <dd className="text-label text-on-surface">{alert.message}</dd>
             </div>
             <div>
-              <dt className="text-caption text-on-surface-secondary">Raised</dt>
+              <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">Raised</dt>
               <dd className="font-mono text-mono text-on-surface">{formatDateTime(alert.timestamp, true)}</dd>
             </div>
             <div>
-              <dt className="text-caption text-on-surface-secondary">Context</dt>
+              <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">Context</dt>
               <dd className="text-body text-on-surface">
                 {plantLabel(alert.plantId)} · {shiftLabel(alert.shiftId)}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-caption text-on-surface-secondary">References</dt>
+              <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">References</dt>
               <dd className="font-mono text-mono text-on-surface">
                 {[alert.referenceId, alert.relatedWorkOrderId].filter((v, i, all) => v && all.indexOf(v) === i).join(" · ")}
               </dd>

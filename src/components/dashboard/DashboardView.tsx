@@ -69,13 +69,15 @@ export function DashboardView() {
         />
       </section>
 
-      {/* Side by side from 1440px (the Figma frame); below that the orders table needs the full width. */}
+      {/* Stacked below 1440px with Priority Alerts first (tablet and mobile frames: exception-first);
+          DOM order follows, so keyboard and screen-reader order match what phone users see.
+          From 1440px (the desktop frame) the orders table moves to the left column. */}
       <div className="grid min-w-0 gap-6 min-[90rem]:grid-cols-12">
-        <div className="min-w-0 min-[90rem]:col-span-7">
-          <RecentWorkOrders orders={view.orders} totalInScope={view.orders.length} referenceEpoch={view.kpis.reference.epoch} filters={filters} />
-        </div>
-        <div className="min-w-0 min-[90rem]:col-span-5">
+        <div className="min-w-0 min-[90rem]:col-span-5 min-[90rem]:col-start-8 min-[90rem]:row-start-1">
           <PriorityAlerts alerts={view.alerts} filters={filters} onAcknowledge={setAlertToAcknowledge} />
+        </div>
+        <div className="min-w-0 min-[90rem]:col-span-7 min-[90rem]:col-start-1 min-[90rem]:row-start-1">
+          <RecentWorkOrders orders={view.orders} totalInScope={view.orders.length} referenceEpoch={view.kpis.reference.epoch} filters={filters} />
         </div>
       </div>
 

@@ -25,6 +25,7 @@ export function WorkOrderSummary({ summary }: { summary: Summary }) {
   return (
     <KpiGrid label="Work order summary" className="grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4">
       <KpiCard
+        variant="tinted"
         label="Overdue / Delayed"
         shortLabel="Exceptions"
         icon="warning"
@@ -42,6 +43,7 @@ export function WorkOrderSummary({ summary }: { summary: Summary }) {
         }
       />
       <KpiCard
+        variant="tinted"
         label="Running"
         icon="playCircle"
         tone={byStatus.Running.length > 0 ? "running" : "default"}
@@ -49,12 +51,14 @@ export function WorkOrderSummary({ summary }: { summary: Summary }) {
         context={<span className="font-mono text-mono">{idList(byStatus.Running)}</span>}
       />
       <KpiCard
+        variant="tinted"
         label="Queued"
         icon="pending"
         value={formatNumber(byStatus.Queued.length)}
         context={<span className="font-mono text-mono">{idList(byStatus.Queued)}</span>}
       />
       <KpiCard
+        variant="tinted"
         label="Complete"
         icon="checkCircle"
         tone={byStatus.Complete.length > 0 ? "complete" : "default"}

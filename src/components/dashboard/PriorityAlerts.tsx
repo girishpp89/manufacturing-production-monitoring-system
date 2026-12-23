@@ -62,7 +62,7 @@ export function PriorityAlerts({ alerts, filters, onAcknowledge }: PriorityAlert
             return (
               <li key={alert.id} className={cx("flex flex-wrap items-center gap-3 rounded-card border p-4", cardTone[alert.severity])}>
                 <Icon name={visual.icon ?? "info"} size={22} className={cx("shrink-0", toneClasses[visual.tone].text)} />
-                <div className="min-w-0 flex-1 basis-48">
+                <div className="min-w-0 flex-1 basis-40">
                   <p className="text-label text-on-surface">
                     <span className="font-mono">{alert.id}</span> · {alert.message}
                   </p>

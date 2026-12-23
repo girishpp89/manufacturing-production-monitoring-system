@@ -142,14 +142,15 @@ export function WorkOrdersView() {
         <h2 id="wo-list-title" className="sr-only">
           Work orders
         </h2>
-        <Card padding="md" role="search" aria-label="Filter work orders" className="flex flex-col gap-3">
-          <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+        {/* One row from 1440px, as in the desktop frame; two rows below. */}
+        <Card padding="md" role="search" aria-label="Filter work orders" className="flex flex-col gap-3 min-[90rem]:flex-row min-[90rem]:items-center">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center min-[90rem]:min-w-0 min-[90rem]:flex-1">
             <SearchInput
               aria-label="Search by work order ID or product"
               placeholder="Search ID or product…"
               value={list.query}
               onChange={(event) => refine({ query: event.target.value })}
-              className="xl:flex-1"
+              className="xl:min-w-48 xl:flex-1"
             />
             <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 xl:flex">
               <Select aria-label="Status" value={list.status ?? ""} onChange={(e) => refine({ status: (e.target.value || null) as WorkOrderListFilters["status"] })} className="xl:w-40">
@@ -179,7 +180,7 @@ export function WorkOrdersView() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 min-[90rem]:flex-nowrap">
             {/* Column headers sort the table; cards get a sort menu instead. */}
             <label className="flex min-w-0 basis-full items-center gap-2 md:basis-auto md:flex-1 xl:hidden">
               <span className="text-label whitespace-nowrap text-on-surface-secondary">Sort</span>

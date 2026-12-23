@@ -121,7 +121,7 @@ export function MobileFilterSheet({ filters, onApply, className }: FilterSheetPr
     <>
       <Button
         icon="tune"
-        className={cx("max-[359px]:w-11 max-[359px]:px-0", className)}
+        className={cx("max-md:gap-1.5 max-md:px-3 max-[359px]:w-11 max-[359px]:px-0", className)}
         disabled={filters === null}
         aria-haspopup="dialog"
         aria-label={count > 0 ? `Filters, ${count} changed from default` : "Filters"}

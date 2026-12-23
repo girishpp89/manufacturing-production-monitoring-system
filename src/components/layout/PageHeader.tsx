@@ -88,9 +88,9 @@ function PageHeaderView({ title, shortTitle, description, showFilters = true, ba
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex w-full max-w-[100rem] items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 md:gap-4 md:px-6 md:py-4 xl:px-8 xl:py-5">
         {/* Detail pages lead with the back link instead of the brand tile on mobile. */}
-        {back ? null : <BrandMark className="md:hidden" />}
+        {back ? null : <BrandMark className="max-md:size-9 md:hidden" />}
 
-        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-3 max-md:ml-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             {back ? <BackLink back={back} filters={filters ?? DEFAULT_FILTERS} /> : null}
             <h1 id="page-title" className="text-section break-words text-on-surface md:text-page-title">

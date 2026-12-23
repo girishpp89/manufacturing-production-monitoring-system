@@ -59,6 +59,11 @@
   --text-kpi--line-height: 2.5rem;
   --text-kpi--letter-spacing: -0.5px;
   --text-kpi--font-weight: 700;
+  /* Phone KPI value size, from the mobile frames (390px). */
+  --text-kpi-compact: 1.5rem;
+  --text-kpi-compact--line-height: 2rem;
+  --text-kpi-compact--letter-spacing: -0.3px;
+  --text-kpi-compact--font-weight: 700;
   --text-page-title: 1.75rem;
   --text-page-title--line-height: 2.25rem;
   --text-page-title--letter-spacing: -0.3px;

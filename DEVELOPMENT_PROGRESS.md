@@ -14,7 +14,8 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 7. Work orders and update flow | ✅ Complete (approved 23 Dec 2026) |
 | 8. Alerts and exception handling | ✅ Complete (approved 23 Dec 2026) |
 | 9. System states and accessibility | ✅ Complete (approved 23 Dec 2026) |
-| 10–12 | Not started |
+| 10. Responsive refinement and Figma fidelity | ✅ Complete (approved 23 Dec 2026) |
+| 11–12 | Not started |
 
 ---
 
@@ -676,3 +677,55 @@ On this machine, running the browser suite with the default worker count sometim
 ### Next: Phase 10 (responsive refinement and Figma fidelity)
 
 - Screen-by-screen comparison with the Figma/Stitch frames at 1440/768/390 and the intermediate widths; spacing, typography and alignment fixes; record approved differences.
+
+## Phase 10 — Responsive refinement and Figma fidelity
+
+### Method
+
+- The Figma connector was not available in this session, so the comparison used the 14 frames exported in earlier phases: desktop d1–d9 (dashboard, machines, machine drawer, work orders, WO detail, update modal, alerts, alert drawer, acknowledgement modal), tablet dashboard t1, mobile dashboard m1 and mobile machines m2. There are no tablet/mobile frames for work orders, WO detail or alerts; those were checked for consistency with the frames that exist.
+- The app was captured at each frame's exact size and state (production build) and compared screen by screen.
+
+### Changes
+
+| Screen | Change (frame) |
+| --- | --- |
+| Dashboard, below 1440px | Priority Alerts now come before Recent Work Orders (t1, m1: exception-first). DOM order follows, so keyboard and screen-reader order match the stacked layout; from 1440px CSS places the orders table in the left column as in d1. |
+| Dashboard, tablet | Plant A and Plant B side by side (t1). |
+| Dashboard, phone | View sits beside the alert text instead of wrapping (m1). |
+| KPI cards | Phone values 24px (new `text-kpi-compact` token; m1, m2), tighter padding and a 28px icon chip below 1280px, so titles fit on one line at 768 and 390. |
+| Machines and Work Orders summaries | New `tinted` KPI variant: uppercase label in the status colour, tinted Fault/Overdue/Maintenance cards (d2, d4, m2). |
+| Work orders, 1440px | Search, filters, exceptions toggle and Clear on one row (d4). |
+| Dialogs | Summary labels in uppercase captions (d6, d9), matching the drawers. |
+| Phone header | 36px brand tile and tighter Filters button padding so "All Plants · All Shifts · 22 Dec" fits on one line at 390px (m1, m2). It still wraps at 320–360px. |
+
+### Remaining differences (kept on purpose)
+
+- Work-order detail header: Figma puts an outlined Back button beside the title with the context line under it; the app keeps the back link above the title and the context line in the page body. No content or behaviour difference; moving the context into the server-rendered header would make it depend on client state.
+- Desktop content uses even 32px margins; d1's content column stops at 1368px while its own header runs to 1408px.
+- Recorded earlier and unchanged: work-order table merges product/line (fits at 1280px); dashboard orders table shows priority, line and due under the product; trend chart has a data-table toggle; mobile floor schematic stacks instead of scrolling sideways (F1); phone Machines/Work Orders keep their filters inline (the frames don't show where they go); JSON values instead of mock-up text everywhere.
+
+### Files
+
+- Changed: `src/components/dashboard/{DashboardView,PlantOverview,PriorityAlerts}.tsx`, `src/components/ui/KpiCard.tsx`, `src/app/globals.css` (`--text-kpi-compact`), `src/components/machines/MachineSummary.tsx`, `src/components/work-orders/{WorkOrderSummary,WorkOrdersView,WorkOrderStatusDialog}.tsx`, `src/components/alerts/AcknowledgeAlertDialog.tsx`, `src/components/layout/{PageHeader,GlobalFilters}.tsx`, `tests/e2e/dashboard.spec.ts` (layout regression test).
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 200/200 passed |
+| `npm run build` | Pass |
+| `npm run test:e2e` (3 workers) | 217 passed, 32 skipped by design, then the new layout test passed (section order at 390/768/1280/1440, plants two-up at 768, one-line phone header) |
+| Visual QA (production build) | Dashboard, machines, work orders (list, WO-102, WO-106, WO-201), alerts (list, drawer, empty, acknowledgement) at 1920/1440/1280/1024/768/390/320: no page overflow, no clipped tables, no target under 24px, 0 console errors |
+| Breakpoint edges | 360, 412, 767, 768, 1023, 1024, 1279, 1280, 1366, 1439, 1440 × 7 pages (incl. both drawers): no page overflow or clipped tables, 0 console errors |
+| Source inputs | 13/13 unchanged |
+
+### Known limits
+
+- No tablet/mobile frames were available for work orders, WO detail and alerts.
+- Figma connector unavailable this session; the comparison relies on the earlier exports.
+- No reset-demo-data control yet (still awaiting your approval).
+
+### Next: Phase 11 (testing, performance and release-candidate build)
+
+- Clean production build, full test run, console/network/asset audit, layout-shift check, final screenshot candidates.

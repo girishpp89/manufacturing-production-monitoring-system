@@ -9,7 +9,8 @@ export function PlantOverview({ plants, scope }: { plants: PlantSummary[]; scope
   return (
     <Card as="section" aria-labelledby="plant-overview-title" className="flex flex-col gap-4">
       <SectionHeader id="plant-overview-title" title="Plant-Wise Production Overview" description={`Planned vs. completed and rejected units · ${scope}`} />
-      <ul className="flex flex-col gap-4">
+      {/* Two plants side by side when the card spans the tablet width (tablet frame). */}
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
         {plants.map(({ plant, totals }) => (
           <li key={plant.id} className="flex flex-col gap-3 rounded-card border border-border bg-surface-subtle p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -15,7 +15,7 @@ The Tailwind palette is reset, so only these semantic utilities exist.
 | Text | `text-on-surface`, `text-on-surface-secondary`, `text-on-surface-muted` | Muted is for supplementary text on white or background only |
 | Inputs | `border-border-input` (#64748B) | **Added.** 3:1 boundary for form controls (WCAG 1.4.11) |
 | Status | `text-/bg-/border-` + `running`, `idle`, `warning`, `critical` (+ `-bg`, `-border`) | `idle` text changed #64748B → **#475569** (4.34:1 → 6.92:1 on idle-bg) |
-| Type | `text-kpi`, `text-page-title`, `text-section`, `text-card`, `text-body`, `text-label`, `text-caption`, `text-mono` (+ `font-mono`) | Size, line height, weight and tracking from DESIGN.md |
+| Type | `text-kpi`, `text-kpi-compact` (phone KPI values), `text-page-title`, `text-section`, `text-card`, `text-body`, `text-label`, `text-caption`, `text-mono` (+ `font-mono`) | Size, line height, weight and tracking from DESIGN.md |
 | Shape | `rounded-card` 12px, `rounded-btn` 8px, `rounded-badge` 6px, `shadow-card`, `shadow-overlay` | |
 | Layout | `w-sidebar` 240, `w-rail` 72, `h-bottom-nav` 64, `w-drawer` 460 | |
 
@@ -48,7 +48,7 @@ Every state is shown with **text and an icon**, never colour alone.
 | `TextInput`, `SearchInput`, `Select`, `Textarea` | Native props | 44px tall. A native `<select>` is used for keyboard and touch. A critical 2px border shows when `aria-invalid` |
 | `Badge` / `StatusBadge` | `tone`, `icon`, `emphasis` soft / solid / `kind` + `value` | StatusBadge always uses the central mapping |
 | `Card`, `SectionHeader` | `tone`, `emphasized`, `padding`, `as` / `title`, `description`, `level` 2 / 3, `action` | Use `emphasized` for the one most urgent card (e.g. the M04 fault) |
-| `KpiCard`, `KpiGrid` | `label`, `value` (pre-formatted), `valueSuffix`, `context`, `icon`, `tone` | `<dl>` / `<dt>` / `<dd>` semantics; tabular numerals; values wrap |
+| `KpiCard`, `KpiGrid` | `label`, `shortLabel`, `value` (pre-formatted), `valueSuffix`, `context`, `icon`, `tone`, `variant` default / tinted | `<dl>` / `<dt>` / `<dd>` semantics; tabular numerals; values wrap. Values use `text-kpi-compact` (24px) below 768px and `text-kpi` (32px) above, as in the mobile frames. `tinted` (Machines and Work Orders summaries): small uppercase label in the tone colour, tinted background for critical/warning |
 | `ProgressBar` | `value`, `max`, `label`, `valueText`, `tone`, `size` | `role="progressbar"` with real `aria-valuenow`/`max` and a spoken value text |
 | `Table`, `THead`, `TBody`, `TR`, `TH`, `TD` | `caption` (required), `TR tone` | Captioned. Narrow widths use cards, not horizontal scroll |
 | `SortHeader` | `sortKey`, `activeKey`, `direction`, `onSort` | A real button inside the `<th>`, with `aria-sort` on the `<th>` |

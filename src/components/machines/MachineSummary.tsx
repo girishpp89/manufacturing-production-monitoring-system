@@ -28,6 +28,7 @@ export function MachineSummary({ states, availability: a }: MachineSummaryProps)
   return (
     <KpiGrid label="Machine summary" className="grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
       <KpiCard
+        variant="tinted"
         className="order-1"
         label="Availability"
         value={a.observed === 0 ? "N/A" : `${formatNumber(a.available)}/${formatNumber(a.observed)}`}
@@ -39,6 +40,7 @@ export function MachineSummary({ states, availability: a }: MachineSummaryProps)
         }
       />
       <KpiCard
+        variant="tinted"
         className="order-3 md:order-2"
         label="Running"
         icon="playCircle"
@@ -47,6 +49,7 @@ export function MachineSummary({ states, availability: a }: MachineSummaryProps)
         context={idsWith(states, "Running")}
       />
       <KpiCard
+        variant="tinted"
         className="max-md:hidden md:order-3"
         label="Idle"
         icon="pauseCircle"
@@ -55,6 +58,7 @@ export function MachineSummary({ states, availability: a }: MachineSummaryProps)
         context={idsWith(states, "Idle")}
       />
       <KpiCard
+        variant="tinted"
         className="order-2 md:order-4"
         label="Fault"
         icon="error"
@@ -63,6 +67,7 @@ export function MachineSummary({ states, availability: a }: MachineSummaryProps)
         context={fault > 0 ? `${idsWith(states, "Fault")} · action required` : "None"}
       />
       <KpiCard
+        variant="tinted"
         className="max-md:hidden md:order-5"
         label="Maintenance"
         icon="build"
@@ -71,6 +76,7 @@ export function MachineSummary({ states, availability: a }: MachineSummaryProps)
         context={idsWith(states, "Maintenance")}
       />
       <KpiCard
+        variant="tinted"
         className="order-4 md:hidden"
         label="Maint. & Idle"
         icon="build"

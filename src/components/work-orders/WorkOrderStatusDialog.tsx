@@ -91,19 +91,19 @@ export function WorkOrderStatusDialog({ order, mode, onClose }: WorkOrderStatusD
       <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-5">
         <dl className="grid gap-3 rounded-card border border-border bg-surface-subtle p-4 min-[360px]:grid-cols-2">
           <div>
-            <dt className="text-caption text-on-surface-secondary">Work order</dt>
+            <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">Work order</dt>
             <dd className="text-body text-on-surface">
               <span className="font-mono text-mono">{order.id}</span> · {order.product}
             </dd>
           </div>
           <div>
-            <dt className="text-caption text-on-surface-secondary">Current status</dt>
+            <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">Current status</dt>
             <dd>
               <StatusBadge kind="order" value={order.status} />
             </dd>
           </div>
           <div className="min-[360px]:col-span-2">
-            <dt className="text-caption text-on-surface-secondary">Recorded quantity (not editable here)</dt>
+            <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">Recorded quantity (not editable here)</dt>
             <dd className="font-mono text-mono text-on-surface">
               {order.completedUnits}/{order.targetUnits} units · {order.rejectedUnits} rejected
             </dd>

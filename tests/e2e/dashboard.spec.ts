@@ -130,3 +130,31 @@ test("no horizontal overflow at 320px and floor nodes stay readable", async ({ p
   // Single-column schematic: the node spans most of the panel instead of shrinking.
   expect(box?.width ?? 0).toBeGreaterThan(220);
 });
+
+// Phase 10: section order and density follow the Figma frames at each width.
+test("layout follows the frames: alerts before orders when stacked, plants two-up on tablet", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Sets its own widths; runs once.");
+  const box = async (name: string) => (await page.getByRole("region", { name }).boundingBox())!;
+  for (const width of [390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    expect((await box("Priority Alerts")).y, `${width}px`).toBeLessThan((await box("Recent Work Orders")).y);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const [orders, alerts] = [await box("Recent Work Orders"), await box("Priority Alerts")];
+  expect(orders.x).toBeLessThan(alerts.x);
+  expect(Math.abs(orders.y - alerts.y)).toBeLessThan(2);
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/");
+  const plants = page.getByRole("region", { name: "Plant-Wise Production Overview" }).getByRole("listitem");
+  const [a, b] = [(await plants.nth(0).boundingBox())!, (await plants.nth(1).boundingBox())!];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+
+  // Phone header: the filter context fits on one line at 390px, as in the mobile frames.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const context = page.locator("header p").filter({ hasText: "All Shifts" }).filter({ visible: true });
+  expect((await context.boundingBox())!.height).toBeLessThanOrEqual(16);
+});
