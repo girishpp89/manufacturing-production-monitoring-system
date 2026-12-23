@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { RouteShell } from "@/components/layout/RouteShell";
+import { Suspense } from "react";
+import { LoadingState, Skeleton } from "@/components/feedback/states";
+import { PageBody } from "@/components/layout/PageBody";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { WorkOrderActions, WorkOrderDetailProvider } from "@/components/work-orders/WorkOrderDetailContext";
+import { WorkOrderDetailView } from "@/components/work-orders/WorkOrderDetailView";
 import { routes } from "@/lib/routes";
-import { isSeedWorkOrderId, seedWorkOrderIds } from "@/lib/seed";
+import { isSeedWorkOrderId, seed, seedWorkOrderIds } from "@/lib/seed";
 
 // The local dataset is fixed, so every work-order detail page is prerendered at build time.
 // With Cache Components, unknown IDs still reach this page at request time; notFound()
-// renders the not-found UI for them.
+// renders the not-found UI for them. ID and product never change, so the title is static;
+// status, progress and history render in the browser from the shared store (seed + edits).
 export function generateStaticParams() {
   return seedWorkOrderIds.map((id) => ({ id }));
 }
@@ -16,17 +22,39 @@ export async function generateMetadata({ params }: PageProps<"/work-orders/[id]"
   return { title: isSeedWorkOrderId(id) ? `Work Order ${id}` : "Work order not found" };
 }
 
+function DetailSkeleton() {
+  return (
+    <LoadingState label="Loading work order…" className="flex flex-col gap-6">
+      <Skeleton className="h-5 w-72 max-w-full" />
+      <Skeleton className="h-36 rounded-card" />
+      <Skeleton className="h-40 rounded-card" />
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <Skeleton className="h-72 rounded-card" />
+        <Skeleton className="h-72 rounded-card" />
+        <Skeleton className="h-72 rounded-card" />
+      </div>
+    </LoadingState>
+  );
+}
+
 export default async function WorkOrderDetailPage({ params }: PageProps<"/work-orders/[id]">) {
   const { id } = await params;
   if (!isSeedWorkOrderId(id)) notFound();
+  const product = seed.workOrders.find((order) => order.id === id)?.product ?? "";
 
   return (
-    <RouteShell
-      title={id}
-      description="Work order details and status updates"
-      back={{ href: routes.workOrders, label: "Back to Work Orders" }}
-      showFilters={false}
-      plannedPhase={7}
-    />
+    <WorkOrderDetailProvider orderId={id}>
+      <PageHeader
+        title={`${id} · ${product}`}
+        back={{ href: routes.workOrders, label: "Back to Work Orders", restoreList: true }}
+        showFilters={false}
+        actions={<WorkOrderActions className="hidden md:flex" />}
+      />
+      <PageBody>
+        <Suspense fallback={<DetailSkeleton />}>
+          <WorkOrderDetailView />
+        </Suspense>
+      </PageBody>
+    </WorkOrderDetailProvider>
   );
 }

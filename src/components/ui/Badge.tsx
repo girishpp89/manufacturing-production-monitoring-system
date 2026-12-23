@@ -3,6 +3,7 @@ import { cx } from "@/lib/cx";
 import {
   acknowledgementVisual,
   machineStatusVisual,
+  operationStatusVisual,
   orderStatusVisual,
   overdueVisual,
   priorityVisual,
@@ -11,6 +12,7 @@ import {
   type StatusVisual,
   type Tone,
 } from "@/lib/status";
+import type { OperationStatus } from "@/types/domain";
 import type { AcknowledgementState, MachineStatus, OrderStatus, Priority, Severity } from "@/types/status";
 import { Icon, type IconName } from "./Icon";
 
@@ -52,6 +54,7 @@ export function Badge({ tone, icon, emphasis = "soft", className, children }: Ba
 type StatusBadgeProps =
   | { kind: "machine"; value: MachineStatus }
   | { kind: "order"; value: OrderStatus }
+  | { kind: "operation"; value: OperationStatus }
   | { kind: "overdue" }
   | { kind: "priority"; value: Priority }
   | { kind: "severity"; value: Severity }
@@ -63,6 +66,8 @@ function visualFor(props: StatusBadgeProps): StatusVisual {
       return machineStatusVisual[props.value];
     case "order":
       return orderStatusVisual[props.value];
+    case "operation":
+      return operationStatusVisual[props.value];
     case "overdue":
       return overdueVisual;
     case "priority":

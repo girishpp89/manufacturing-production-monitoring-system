@@ -11,7 +11,8 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 4. Data, state and KPI engine | ✅ Complete (approved; commit `25aa029`) |
 | 5. Production dashboard | ✅ Complete (approved 23 Dec 2026) |
 | 6. Machine overview and inspection | ✅ Complete (approved 23 Dec 2026) |
-| 7–12 | Not started |
+| 7. Work orders and update flow | ✅ Complete (approved 23 Dec 2026) |
+| 8–12 | Not started |
 
 ---
 
@@ -483,3 +484,74 @@ Status: complete, approved 23 Dec 2026.
 ### Next: Phase 7 (work orders, the critical flow)
 
 - List with summary, search, filters, sorting and pagination; detail page; status update and delay-reason dialog with history and persistence.
+
+## Phase 7 — Work orders and the update flow
+
+Status: complete, approved 23 Dec 2026.
+
+### List (`/work-orders`)
+
+- **Summary** (`WorkOrderSummary`), scoped by Plant / Shift / Date:
+  - Overdue / Delayed: a unique union (WO-102, WO-106; "1 Delayed · 1 Running"), so no order is counted twice.
+  - Running (WO-101, WO-106), Queued (WO-103), Complete (4, "Target quantity met").
+  - A caption explains that overdue is a flag and can overlap Running.
+- **Toolbar**: search ID/product (case-insensitive), Status, Priority and Line filters, an **Only overdue & delayed** toggle (also opened by the dashboard's Overdue "Review" link, `?view=exceptions`), and **Clear Filters**, which keeps Plant / Shift / Date and the sort.
+- **Sorting**: the table headers (ID, Product, Progress, Priority, Status, Due) sort ascending → descending → back to the default urgency order, with `aria-sort`. Priority uses Urgent > High > Normal; dates and progress compare numerically; ties fall back to urgency. Below 1280px, where cards replace the table, a Sort menu offers the same orders.
+- **Pagination**: 6 per page (decision F2), applied after filtering and sorting. Any search, filter or sort change returns to page 1; an out-of-range page clamps to the last one; Previous/Next are disabled at the ends.
+- **Layout**: table from 1280px (line under the product, Overdue flag under the due time, so every column fits at 1280); cards below, 2 columns from 768px. Delayed rows are tinted red, overdue rows amber.
+- **State in the URL**: `?q=&status=&priority=&line=&view=&sort=&dir=&page=`, mirrored from local state (as on Machines), so reload and Back restore the list. The list query is also remembered for the tab, so the detail page's **Back to Work Orders** link returns to the same filtered, sorted page (with the detail page's Plant / Shift / Date).
+
+### Detail (`/work-orders/[id]`)
+
+- Header: back link, `WO-102 · Chassis`, **Edit Delay Reason** (only while Delayed) and **Update Status**. On phones these sit in a sticky bar above the bottom navigation. For Complete orders Update Status is disabled and says why.
+- **Context**: "Context preserved: All Plants · All Shifts · 22 December 2026". An order outside the current filters (e.g. WO-201 on 20 Dec) is labelled, with an explicit **Switch filters to this context** link; filters are never changed silently.
+- **Overview**: status and priority, plant/line/operator/shift, progress "20 of 80 units (25%)" with a bar (rejects included), due date with the Overdue flag "as of 6:00 PM demo time".
+- **Current Delay Reason** with who recorded it and when; **Related Machines & Alerts** (snapshots that name the order, e.g. M04 Fault with **Inspect M04** opening the shared drawer; AL-001/AL-002 with links); **Operation Sequence**, **Quality Information** (inspected / passed / rejected, result) and **Activity History** (newest first, actor, reason, previous reason), all from the JSON plus saved edits.
+
+### Update Status / Edit Delay Reason dialog
+
+- Prefilled with the order and current status; recorded quantities are shown as not editable.
+- Options come from the transition rules: Queued → Running; Running → Delayed or Complete; Delayed → Running. Complete is listed but disabled until the target is met, with the reason in the field hint ("Needs 130 completed units (90 recorded)").
+- Delayed requires a reason (trimmed, max 200 characters). Errors are inline, wired with `aria-invalid`/`aria-describedby`, and focus moves to the field.
+- Leaving Delayed warns that the reason is cleared and kept in history, and that this does not resolve any machine fault or alert.
+- Save: updates shared state, appends an activity entry (Demo supervisor, simulated time 6:00 PM for 22 Dec), saves locally, closes and announces a toast. Lists, summaries, dashboard KPIs and badges update together; quantities never change. A save with nothing changed adds no history ("No changes to save").
+- Cancel, Escape and × discard the draft; reopening starts from the saved record. Double submits are ignored.
+
+### Problems found and fixed
+
+- **Dashboard table clipped at 1280–1400px (since Phase 5)**: the Recent Work Orders table was wider than its half-width column and the table wrapper hid the overflow, so View Details was cut off. Page-level overflow checks didn't see it. Fix: Recent Work Orders and Priority Alerts sit side by side only from 1440px (the Figma frame width) and stack below. The `Table` wrapper now scrolls instead of clipping as a safety net, and a new browser test fails if any table is wider than its container at 1280/1366/1440/1920.
+- Shared row display (`order-display.tsx`: badges, priority, due text, progress) is now used by both the dashboard and the list, so the two can't drift apart.
+
+### Differences from Figma
+
+- Times, due dates, product names and history come from the JSON (e.g. WO-106 due 5:00 PM; WO-102's history is "Order assigned" 6:00 AM and "Status recorded: Delayed" 2:00 PM), not the mock-up text. "Accepted Units" is labelled "Passed Units" to match the data field.
+- The list table puts the line under the product (Figma has a separate column) so all columns fit at 1280px.
+- The Complete summary card says "Target quantity met" (Figma: "On schedule", which the data doesn't support).
+- Added an Only overdue & delayed toggle, the Sort menu for cards, and the Related Machines & Alerts panel (Figma shows the machine only).
+- No unsaved-changes warning on Cancel: the dialog is small and Cancel is explicit; the draft is simply discarded.
+
+### Files
+
+- New: `src/components/work-orders/{WorkOrdersView,WorkOrderSummary,WorkOrderTable,WorkOrderCard,WorkOrdersSkeleton,WorkOrderDetailView,WorkOrderDetailContext,WorkOrderStatusDialog,order-display}.tsx`, `src/utils/work-orders.ts`, `src/lib/list-memory.ts`, `tests/unit/work-orders.test.tsx`, `tests/e2e/work-orders.spec.ts`.
+- Changed: `src/app/work-orders/page.tsx` and `[id]/page.tsx` (route shells replaced), `src/components/dashboard/{RecentWorkOrders,DashboardView,DashboardSkeleton}.tsx`, `src/components/layout/PageHeader.tsx` (`back.restoreList`), `src/components/ui/{Badge,Table}.tsx`, `src/lib/status.ts` (operation statuses), `tests/e2e/{foundation,shell}.spec.ts` (detail title; no longer relying on the old placeholder page).
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 185/185 passed (10 files; 19 new) |
+| `npm run build` | Pass |
+| `npm run test:e2e` | 108 passed, 24 skipped by design. New in all 3 projects: urgency order and pagination; search + priority → detail (WO-106 Running and Overdue) → Back to Work Orders restores the list; dashboard → WO-102 → blank reason rejected → Escape discards → valid save → history → reload persists → list; WO-106 Running → Delayed with Complete unavailable, then dashboard shows 2 Delayed and actual still 620; WO-103 Queued → Running; dashboard Review → exceptions preset; WO-201 context note and switch; WO-999 not found; 320px detail and dialog. Plus the 1280–1920 table-fit check. |
+| Visual QA (production build) | List, WO-102, WO-106 and WO-201 at 1920/1440/1280/1024/768/390/320, dashboard at all 7 widths: no page overflow, no table wider than its container, no target under 24px, 0 console errors or warnings. Dialog checked at 1440/768/390. Fixed during QA: phone sort menu squeezed, delay card stretched, dashboard table clipped. |
+| Source inputs | 13/13 unchanged |
+
+### Known limits
+
+- Alert links still open the Phase 8 placeholder page.
+- The dataset has at least one order in every Plant / Shift / Date scope, so the list's true-empty state is never reached with the seed data; no-results is covered.
+- No reset-demo-data control yet (deferred, needs your approval). To start over, clear the site's local storage.
+
+### Next: Phase 8 (alerts and exception handling)
+
+- Alert list with filters, detail drawer with linked records, acknowledgement confirmation from the Alerts page, already-acknowledged handling.

@@ -2,6 +2,7 @@
 // Every badge, SVG node and legend must use these so meaning never relies on colour alone
 // and never differs between screens.
 import type { IconName } from "@/components/ui/icon-paths";
+import type { OperationStatus } from "@/types/domain";
 import type {
   AcknowledgementState,
   MachineStatus,
@@ -31,6 +32,14 @@ export const orderStatusVisual: Record<OrderStatus, StatusVisual> = {
   Running: { label: "Running", tone: "running", icon: "playCircle" },
   Delayed: { label: "Delayed", tone: "critical", icon: "error" },
   Complete: { label: "Complete", tone: "complete", icon: "checkCircle" },
+};
+
+/** Operation steps on the work-order detail (recorded data, never derived telemetry). */
+export const operationStatusVisual: Record<OperationStatus, StatusVisual> = {
+  Complete: { label: "Complete", tone: "running", icon: "checkCircle" },
+  Running: { label: "Running", tone: "running", icon: "playCircle" },
+  Paused: { label: "Paused", tone: "critical", icon: "pauseCircle" },
+  Pending: { label: "Pending", tone: "idle", icon: "schedule" },
 };
 
 /** Overdue is a derived flag shown alongside the order status, never instead of it. */

@@ -101,7 +101,8 @@ test("global filters update the URL, the alert count and survive navigation", as
 test("mobile filter sheet applies staged choices; closing discards them", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"), "sheet is the <768px pattern");
   await page.goto("/work-orders");
-  await expect(page.getByText("All Plants · All Shifts · 22 Dec")).toBeVisible();
+  const header = page.locator("#main-content > header");
+  await expect(header.getByText("All Plants · All Shifts · 22 Dec")).toBeVisible();
 
   await page.getByRole("button", { name: "Filters" }).click();
   let sheet = page.getByRole("dialog", { name: "Filters" });
@@ -117,14 +118,14 @@ test("mobile filter sheet applies staged choices; closing discards them", async 
   await sheet.getByRole("combobox", { name: /Shift/ }).selectOption("S1");
   await sheet.getByRole("button", { name: "Apply filters" }).click();
   await expect(page).toHaveURL(/\/work-orders\?plant=PA&shift=S1$/);
-  await expect(page.getByText("Plant A · Shift A · 22 Dec")).toBeVisible();
+  await expect(header.getByText("Plant A · Shift A · 22 Dec")).toBeVisible();
   await expect(page.getByRole("button", { name: "Filters, 2 changed from default" })).toBeVisible();
 
   // Bottom nav does not cover the end of the page.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const note = await page.getByRole("note").boundingBox();
+  const last = await page.getByText(/^Showing \d+–\d+ of \d+ work orders$/).boundingBox();
   const nav = await navBox(page);
-  expect((note?.y ?? 0) + (note?.height ?? 0)).toBeLessThanOrEqual(nav.y);
+  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(nav.y);
 });
 
 test("invalid filter values in a link are ignored and reported", async ({ page }) => {

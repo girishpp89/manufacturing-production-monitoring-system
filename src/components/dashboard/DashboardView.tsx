@@ -69,11 +69,12 @@ export function DashboardView() {
         />
       </section>
 
-      <div className="grid min-w-0 gap-6 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-7">
+      {/* Side by side from 1440px (the Figma frame); below that the orders table needs the full width. */}
+      <div className="grid min-w-0 gap-6 min-[90rem]:grid-cols-12">
+        <div className="min-w-0 min-[90rem]:col-span-7">
           <RecentWorkOrders orders={view.orders} totalInScope={view.orders.length} referenceEpoch={view.kpis.reference.epoch} filters={filters} />
         </div>
-        <div className="min-w-0 xl:col-span-5">
+        <div className="min-w-0 min-[90rem]:col-span-5">
           <PriorityAlerts alerts={view.alerts} filters={filters} onAcknowledge={setAlertToAcknowledge} />
         </div>
       </div>

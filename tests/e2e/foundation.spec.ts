@@ -4,7 +4,7 @@ const shells = [
   { path: "/", title: "Production Dashboard", short: "Dashboard", nav: "Dashboard" },
   { path: "/machines", title: "Machine Overview", short: "Machines", nav: "Machines" },
   { path: "/work-orders", title: "Work Order Management", short: "Work Orders", nav: "Work Orders" },
-  { path: "/work-orders/WO-102", title: "WO-102", short: "WO-102", nav: "Work Orders" },
+  { path: "/work-orders/WO-102", title: "WO-102 · Chassis", short: "WO-102 · Chassis", nav: "Work Orders" },
   { path: "/alerts", title: "Alerts & Exceptions", short: "Alerts", nav: "Alerts" },
 ] as const;
 

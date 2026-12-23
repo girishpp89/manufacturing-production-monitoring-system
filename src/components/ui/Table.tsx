@@ -9,12 +9,13 @@ interface TableProps extends ComponentProps<"table"> {
 }
 
 /**
- * Data table on a card surface. Narrow widths use card layouts instead of horizontal
- * scrolling (per the approved tablet/mobile frames), so the wrapper does not scroll.
+ * Data table on a card surface. Narrow widths use card layouts instead (per the approved
+ * tablet/mobile frames). The wrapper scrolls horizontally only as a safety net, so a column
+ * is never clipped out of reach.
  */
 export function Table({ caption, captionVisible = false, className, children, ...rest }: TableProps) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-card border border-border bg-surface shadow-card">
+    <div className="min-w-0 overflow-x-auto rounded-card border border-border bg-surface shadow-card">
       <table className={cx("w-full border-collapse text-left text-body", className)} {...rest}>
         <caption className={captionVisible ? "px-4 py-3 text-left text-card" : "sr-only"}>{caption}</caption>
         {children}

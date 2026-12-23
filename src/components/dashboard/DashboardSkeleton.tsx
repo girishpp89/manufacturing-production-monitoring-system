@@ -10,9 +10,9 @@ export function DashboardSkeleton() {
           <Skeleton key={index} className="h-32 rounded-card" />
         ))}
       </div>
-      <div className="grid gap-6 xl:grid-cols-12">
-        <Skeleton className="h-80 rounded-card xl:col-span-7" />
-        <Skeleton className="h-80 rounded-card xl:col-span-5" />
+      <div className="grid gap-6 min-[90rem]:grid-cols-12">
+        <Skeleton className="h-80 rounded-card min-[90rem]:col-span-7" />
+        <Skeleton className="h-80 rounded-card min-[90rem]:col-span-5" />
       </div>
       <Skeleton className="h-96 rounded-card" />
     </LoadingState>

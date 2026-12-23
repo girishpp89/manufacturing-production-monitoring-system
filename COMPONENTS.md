@@ -85,3 +85,15 @@ Every state is shown with **text and an icon**, never colour alone.
 | `MachineSummary` | `states`, `availability` | Availability and per-status KPI cards. Phones merge Maintenance and Idle into one card. |
 | `MachineCard` | `state`, `alerts`, `selected`, `onInspect` | One `<li>`. The Inspect button's overlay makes the whole card clickable without nested controls. Fault gets a 2px critical border. |
 | `useQueryParamDrawer(param)` | returns `{ value, open, close }` | Drawer state in the URL (`?machine=`, `?alert=`). Open pushes a history entry; close goes Back if this tab opened it, otherwise removes the param. Ignores late closes after navigating away. |
+
+## Work orders (Phase 7)
+
+| Component | Props / use | Notes |
+| --- | --- | --- |
+| `order-display` | `OrderBadges`, `PriorityText`, `OrderProgress`, `orderTone`, `dueText`, `progressText` | Shared by the dashboard and the list so status, priority, due time and progress look the same everywhere. |
+| `WorkOrderSummary` | `summary` (from `summarizeWorkOrders`) | Overdue/Delayed (unique union), Running, Queued, Complete. |
+| `WorkOrderTable` | `rows`, `caption`, `referenceEpoch`, `selectedDate`, `sort`, `direction`, `onSort`, `detailHref` | ≥1280px. Sortable headers with `aria-sort`. |
+| `WorkOrderCard` | `order`, `overdue`, `selectedDate`, `detailHref` | <1280px; every table field plus View Details. |
+| `WorkOrderDetailProvider` / `WorkOrderActions` | `orderId` / `className`, `stretch` | One shared Update Status dialog for the header, delay card and phone action bar. |
+| `WorkOrderStatusDialog` | `order`, `mode` ("status" / "reason"), `onClose` | Mounted only while open, so Cancel always discards. Validation comes from `utils/transitions`. |
+| `useListHref(path, filters)` | `lib/list-memory.ts` | Back links that restore a list's remembered search/filters/sort/page with the current global filters. |

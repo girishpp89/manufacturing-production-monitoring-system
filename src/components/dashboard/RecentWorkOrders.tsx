@@ -2,18 +2,16 @@
 
 import Link from "next/link";
 import { EmptyState } from "@/components/feedback/states";
-import { StatusBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card, SectionHeader } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { cx } from "@/lib/cx";
 import { hrefWithGlobalFilters, type GlobalFilters } from "@/lib/filters";
 import { routes } from "@/lib/routes";
 import type { WorkOrder } from "@/types/domain";
-import { formatDateTime, formatPercent, formatTime } from "@/utils/format";
-import { isOverdue, orderProgressPct } from "@/utils/kpi";
+import { isOverdue } from "@/utils/kpi";
+import { dueText, OrderBadges, OrderProgress, orderTone, PriorityText, progressText } from "@/components/work-orders/order-display";
 
 export const RECENT_ORDER_LIMIT = 4;
 
@@ -23,28 +21,6 @@ interface RecentWorkOrdersProps {
   totalInScope: number;
   referenceEpoch: number;
   filters: GlobalFilters;
-}
-
-function progressText(order: WorkOrder): string {
-  return `${order.completedUnits}/${order.targetUnits} (${formatPercent(orderProgressPct(order), 0)})`;
-}
-
-function Badges({ order, overdue }: { order: WorkOrder; overdue: boolean }) {
-  return (
-    <span className="flex flex-wrap gap-1">
-      <StatusBadge kind="order" value={order.status} />
-      {overdue ? <StatusBadge kind="overdue" /> : null}
-    </span>
-  );
-}
-
-/** Due time only when the order is due on the selected date; otherwise date and time. */
-function dueText(order: WorkOrder, filters: GlobalFilters): string {
-  return order.dueAt.startsWith(filters.date) ? formatTime(order.dueAt) : formatDateTime(order.dueAt);
-}
-
-function priorityClass(order: WorkOrder): string {
-  return order.priority === "Urgent" ? "text-critical font-medium" : order.priority === "High" ? "text-warning font-medium" : "";
 }
 
 export function RecentWorkOrders({ orders, totalInScope, referenceEpoch, filters }: RecentWorkOrdersProps) {
@@ -90,17 +66,17 @@ export function RecentWorkOrders({ orders, totalInScope, referenceEpoch, filters
                 {rows.map((order) => {
                   const overdue = isOverdue(order, referenceEpoch);
                   return (
-                    <TR key={order.id} tone={order.status === "Delayed" ? "critical" : overdue ? "warning" : undefined}>
+                    <TR key={order.id} tone={orderTone(order, overdue)}>
                       <TD className="font-mono text-mono whitespace-nowrap">{order.id}</TD>
                       <TD>
                         <span className="block text-label text-on-surface">{order.product}</span>
                         <span className="block text-caption text-on-surface-secondary">
-                          <span className={priorityClass(order)}>{order.priority}</span> · {order.lineId} · Due {dueText(order, filters)}
+                          <PriorityText order={order} /> · {order.lineId} · Due {dueText(order, filters.date)}
                         </span>
                       </TD>
                       <TD className="font-mono text-mono whitespace-nowrap">{progressText(order)}</TD>
                       <TD>
-                        <Badges order={order} overdue={overdue} />
+                        <OrderBadges order={order} overdue={overdue} />
                       </TD>
                       <TD className="text-right">
                         <ButtonLink
@@ -123,7 +99,7 @@ export function RecentWorkOrders({ orders, totalInScope, referenceEpoch, filters
           <ul className="flex flex-col gap-3 md:hidden" aria-label={`Top ${rows.length} work orders by urgency`}>
             {rows.map((order) => {
               const overdue = isOverdue(order, referenceEpoch);
-              const tone = order.status === "Delayed" ? "critical" : overdue ? "warning" : null;
+              const tone = orderTone(order, overdue);
               return (
                 <li
                   key={order.id}
@@ -139,21 +115,15 @@ export function RecentWorkOrders({ orders, totalInScope, referenceEpoch, filters
                       </p>
                       <h3 className="text-card text-on-surface">{order.product}</h3>
                     </div>
-                    <Badges order={order} overdue={overdue} />
+                    <OrderBadges order={order} overdue={overdue} />
                   </div>
                   <div className="flex items-center gap-3">
-                    <ProgressBar
-                      value={order.completedUnits}
-                      max={order.targetUnits}
-                      label={`${order.id} progress`}
-                      valueText={`${order.completedUnits} of ${order.targetUnits} units`}
-                      tone={order.status === "Delayed" ? "critical" : overdue ? "warning" : "primary"}
-                    />
+                    <OrderProgress order={order} overdue={overdue} />
                     <span className="shrink-0 font-mono text-mono text-on-surface">{progressText(order)}</span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-caption text-on-surface-secondary">
-                      <span className={priorityClass(order)}>{order.priority}</span> · Due {dueText(order, filters)}
+                      <PriorityText order={order} /> · Due {dueText(order, filters.date)}
                     </p>
                     <ButtonLink href={detail(order)} size="sm" variant={order.status === "Delayed" ? "primary" : "secondary"}>
                       View Details <span className="sr-only">for {order.id}</span>

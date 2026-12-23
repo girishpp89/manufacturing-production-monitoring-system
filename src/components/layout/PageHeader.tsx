@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { buttonClasses } from "@/components/ui/Button";
 import { useGlobalFilters } from "@/hooks/useGlobalFilters";
 import { DEFAULT_FILTERS, describeFilters, hrefWithGlobalFilters, type GlobalFilters, type ParsedFilters } from "@/lib/filters";
+import { useListHref } from "@/lib/list-memory";
 import { routes } from "@/lib/routes";
 import { useAppData } from "@/context/AppDataProvider";
 import { countUnacknowledgedAlerts } from "@/utils/alerts";
@@ -26,8 +27,11 @@ export interface PageHeaderProps {
   shortTitle?: string;
   description?: string;
   showFilters?: boolean;
-  /** Back link shown above the title (detail pages). Global filters are kept on the link. */
-  back?: { href: string; label: string };
+  /**
+   * Back link shown above the title (detail pages). Global filters are kept on the link;
+   * with `restoreList`, the list's remembered search/filters/sort/page are restored too.
+   */
+  back?: { href: string; label: string; restoreList?: boolean };
   /** Extra actions next to the bell (e.g. "Update Status" on work-order detail). */
   actions?: ReactNode;
 }
@@ -63,6 +67,19 @@ function AlertBell({ filters }: { filters: GlobalFilters | null }) {
   );
 }
 
+function BackLink({ back, filters }: { back: NonNullable<PageHeaderProps["back"]>; filters: GlobalFilters }) {
+  const remembered = useListHref(back.href, filters);
+  return (
+    <Link
+      href={back.restoreList ? remembered : hrefWithGlobalFilters(back.href, filters)}
+      className="mb-1 inline-flex min-h-11 items-center gap-1 rounded-btn text-label text-primary hover:underline md:min-h-10"
+    >
+      <Icon name="arrowBack" size={18} />
+      {back.label}
+    </Link>
+  );
+}
+
 function PageHeaderView({ title, shortTitle, description, showFilters = true, back, actions, live }: PageHeaderProps & { live: LiveState | null }) {
   const filters = live?.parsed.filters ?? null;
   const context = describeFilters(filters ?? DEFAULT_FILTERS, "short");
@@ -75,15 +92,7 @@ function PageHeaderView({ title, shortTitle, description, showFilters = true, ba
 
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-3 max-md:ml-1">
           <div className="min-w-0">
-            {back ? (
-              <Link
-                href={hrefWithGlobalFilters(back.href, filters ?? DEFAULT_FILTERS)}
-                className="mb-1 inline-flex min-h-11 items-center gap-1 rounded-btn text-label text-primary hover:underline md:min-h-10"
-              >
-                <Icon name="arrowBack" size={18} />
-                {back.label}
-              </Link>
-            ) : null}
+            {back ? <BackLink back={back} filters={filters ?? DEFAULT_FILTERS} /> : null}
             <h1 id="page-title" className="text-section break-words text-on-surface md:text-page-title">
               {shortTitle ? (
                 <>
