@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { EmptyState, NoResults } from "@/components/feedback/states";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -43,15 +43,19 @@ function rowTone(alert: Alert): "critical" | "warning" | undefined {
 interface ActionsProps {
   alert: Alert;
   onView: (id: string) => void;
-  onAcknowledge: (alert: Alert) => void;
+  /** `returnTo` receives focus after a confirmed acknowledgement replaces the button. */
+  onAcknowledge: (alert: Alert, returnTo: HTMLElement | null) => void;
+  /** Table and cards both render at once (CSS picks one); keeps their IDs unique. */
+  layout: "table" | "card";
 }
 
 /** View Details and Acknowledge; an acknowledged alert keeps a disabled, explained button. */
-function AlertActions({ alert, onView, onAcknowledge }: ActionsProps) {
-  const ackNote = `${alert.id}-ack-note`;
+function AlertActions({ alert, onView, onAcknowledge, layout }: ActionsProps) {
+  const ackNote = `${alert.id}-${layout}-ack-note`;
+  const viewRef = useRef<HTMLButtonElement>(null);
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
-      <Button size="sm" aria-haspopup="dialog" onClick={() => onView(alert.id)}>
+      <Button ref={viewRef} size="sm" aria-haspopup="dialog" onClick={() => onView(alert.id)}>
         View Details <span className="sr-only">for {alert.id}</span>
       </Button>
       {alert.acknowledged ? (
@@ -64,7 +68,7 @@ function AlertActions({ alert, onView, onAcknowledge }: ActionsProps) {
           </span>
         </>
       ) : (
-        <Button size="sm" variant="primary" aria-haspopup="dialog" onClick={() => onAcknowledge(alert)}>
+        <Button size="sm" variant="primary" aria-haspopup="dialog" onClick={() => onAcknowledge(alert, viewRef.current)}>
           Acknowledge <span className="sr-only">{alert.id}</span>
         </Button>
       )}
@@ -86,6 +90,12 @@ export function AlertsView() {
   const router = useRouter();
   const drawer = useQueryParamDrawer(QUERY.alert);
   const [toAcknowledge, setToAcknowledge] = useState<Alert | null>(null);
+  // From a list row, focus returns to that row's View Details; from the drawer, to the drawer.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const requestAcknowledge = useCallback((alert: Alert, returnTo: HTMLElement | null = null) => {
+    returnFocusRef.current = returnTo;
+    setToAcknowledge(alert);
+  }, []);
   const [list, setDraft] = useState(() => parseAlertListFilters(searchParams));
 
   const view = useMemo(() => {
@@ -226,7 +236,7 @@ export function AlertsView() {
                         <StatusBadge kind="acknowledgement" value={alert.acknowledged ? "Acknowledged" : "Unacknowledged"} severity={alert.severity} />
                       </TD>
                       <TD>
-                        <AlertActions alert={alert} onView={drawer.open} onAcknowledge={setToAcknowledge} />
+                        <AlertActions alert={alert} onView={drawer.open} onAcknowledge={requestAcknowledge} layout="table" />
                       </TD>
                     </TR>
                   ))}
@@ -259,7 +269,7 @@ export function AlertsView() {
                     <h3 className={alert.acknowledged ? "text-body text-on-surface-secondary" : "text-card text-on-surface"}>{alert.message}</h3>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-mono text-mono text-on-surface-secondary">{formatDateTime(alert.timestamp)}</p>
-                      <AlertActions alert={alert} onView={drawer.open} onAcknowledge={setToAcknowledge} />
+                      <AlertActions alert={alert} onView={drawer.open} onAcknowledge={requestAcknowledge} layout="card" />
                     </div>
                   </li>
                 );
@@ -275,9 +285,13 @@ export function AlertsView() {
         filters={filters}
         pathname={pathname}
         onClose={drawer.close}
-        onAcknowledge={setToAcknowledge}
+        onAcknowledge={requestAcknowledge}
       />
-      <AcknowledgeAlertDialog alert={acknowledgeTarget && !acknowledgeTarget.acknowledged ? acknowledgeTarget : null} onClose={() => setToAcknowledge(null)} />
+      <AcknowledgeAlertDialog
+        alert={acknowledgeTarget && !acknowledgeTarget.acknowledged ? acknowledgeTarget : null}
+        onClose={() => setToAcknowledge(null)}
+        returnFocusRef={returnFocusRef}
+      />
     </>
   );
 }

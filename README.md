@@ -2,7 +2,7 @@
 
 A responsive frontend for production supervisors. It covers plant KPIs, machine status, work orders and alerts, built on **fictional local data**, with no backend.
 
-> **Status:** Phase 8: all four modules are complete: the dashboard (`/`), machines (`/machines`), work orders (`/work-orders`, `/work-orders/[id]`, with the status update and delay-reason flow) and alerts (`/alerts`, with details and acknowledgement). See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
+> **Status:** Phase 9 (system states and accessibility checks) done; all four modules are complete: the dashboard (`/`), machines (`/machines`), work orders (`/work-orders`, `/work-orders/[id]`, with the status update and delay-reason flow) and alerts (`/alerts`, with details and acknowledgement). See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
 
 ## Prerequisites
 

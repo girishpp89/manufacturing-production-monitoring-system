@@ -56,6 +56,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               className="min-h-dvh min-w-0 pb-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] focus:outline-none md:pb-0 md:pl-rail xl:pl-sidebar"
             >
               <StorageNotice />
+              {/* Pages render skeletons until client data loads; without JavaScript, say why. */}
+              <noscript>
+                <p className="border-b border-warning-border bg-warning-bg px-4 py-2 text-body text-on-surface md:px-6 xl:px-8">
+                  ProdMon OS needs JavaScript to load the demo data, filters and actions. Turn on JavaScript and reload the page.
+                </p>
+              </noscript>
               {children}
             </main>
           </ToastProvider>

@@ -148,7 +148,8 @@ export function AlertDetailDrawer({ alertId, dataset, filters, pathname, onClose
           <dl className="grid gap-4 rounded-card border border-border bg-surface-subtle p-4 sm:grid-cols-2">
             <Field label="Severity">{alert.severity}</Field>
             <Field label="Acknowledgement">
-              <span id="alert-ack-state">
+              {/* Live: the page's toast is inert behind this modal drawer, so announce here. */}
+              <span id="alert-ack-state" aria-live="polite">
                 {alert.acknowledged
                   ? `Acknowledged${alert.acknowledgedAt ? ` ${formatDateTime(alert.acknowledgedAt)}` : ""}${alert.acknowledgedBy ? ` by ${alert.acknowledgedBy}` : ""}`
                   : "Unacknowledged"}

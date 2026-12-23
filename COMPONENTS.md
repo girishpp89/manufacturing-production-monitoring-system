@@ -53,14 +53,14 @@ Every state is shown with **text and an icon**, never colour alone.
 | `Table`, `THead`, `TBody`, `TR`, `TH`, `TD` | `caption` (required), `TR tone` | Captioned. Narrow widths use cards, not horizontal scroll |
 | `SortHeader` | `sortKey`, `activeKey`, `direction`, `onSort` | A real button inside the `<th>`, with `aria-sort` on the `<th>` |
 | `Pagination` | `page`, `pageSize`, `totalItems`, `itemLabel`, `onPageChange` | Range text announced politely. Prev/Next disabled at the ends. Current page marked with `aria-current` |
-| `Dialog` | `open`, `onClose`, `title`, `description`, `eyebrow`, `placement` center / side, `footer`, `initialFocusRef`, `returnFocusRef`, `closeOnBackdrop`, `dismissible` | Native `<dialog>.showModal()`: inert background, Escape closes. Focuses the title (or a chosen element), restores focus to the opener, locks page scroll. **Bottom sheet below 768px**; centred modal or 460px right drawer above |
-| `ConfirmationDialog` | `title`, `children` (summary), `confirmLabel`, `onConfirm` (may be async), `onCancel`, `tone` | Focuses Cancel first. Confirm runs at most once at a time. A failure keeps the dialog open with a Retry that re-runs the action. Footer buttons stack below 360px |
+| `Dialog` | `open`, `onClose`, `title`, `description`, `eyebrow`, `placement` center / side, `footer`, `initialFocusRef`, `returnFocusRef`, `closeOnBackdrop`, `dismissible` | Native `<dialog>.showModal()`: inert background, Escape closes. Focuses the title (or a chosen element) and locks page scroll. On close, focus goes back to the opener (HTML or SVG); if the opener was removed or disabled, to `returnFocusRef`, then to a dialog still open underneath, then to `<main>`, never to `<body>`. **Bottom sheet below 768px**; centred modal or 460px right drawer above |
+| `ConfirmationDialog` | `title`, `children` (summary), `confirmLabel`, `onConfirm` (may be async), `onCancel`, `tone`, `returnFocusRef` | Focuses Cancel first. Confirm runs at most once at a time. A failure keeps the dialog open with a Retry that re-runs the action. Footer buttons stack below 360px |
 
 ## Feedback (`src/components/feedback`)
 
 | Component | Use |
 | --- | --- |
-| `Skeleton`, `LoadingState` | Static placeholders (no shimmer) inside a labelled `role="status"` |
+| `Skeleton`, `LoadingState` | Static placeholders (no shimmer) inside a labelled `role="status"` with `aria-busy="true"` |
 | `EmptyState` | A true empty: no records exist for the selected context |
 | `NoResults` | Records exist, but search or filters exclude them all. Includes a **Clear filters** action |
 | `ErrorState` | Recoverable failure (`role="alert"`). **Retry** must re-run the operation. Has a `compact` variant for use inside dialogs |
@@ -104,7 +104,7 @@ Every state is shown with **text and an icon**, never colour alone.
 | --- | --- | --- |
 | `AlertsView` | none (reads global filters and `?severity=&status=&alert=`) | Summary, filters, table from 1440px and cards below, empty and no-results states. |
 | `AlertDetailDrawer` | `alertId`, `dataset`, `filters`, `pathname`, `onClose`, `onAcknowledge` | Side drawer / phone sheet. Current machine and order state from recorded data, links to both, out-of-scope note with an explicit switch, "Alert not found" for unknown IDs. |
-| `AcknowledgeAlertDialog` | `alert`, `onClose` | One confirmation used by the dashboard, the list and the drawer. States that acknowledging does not resolve the fault or delay; confirms once. |
+| `AcknowledgeAlertDialog` | `alert`, `onClose`, `returnFocusRef` | One confirmation used by the dashboard, the list and the drawer. States that acknowledging does not resolve the fault or delay; confirms once. |
 | `utils/alerts` | `sortAlerts`, `alertsInScope`, `parseAlertListFilters`, `filterAlerts`, `unacknowledgedBySeverity` | Ordering, scope and list filters in one place. |
 
 The Phase 3 `RouteShell` placeholder was removed once every route had its real screen.

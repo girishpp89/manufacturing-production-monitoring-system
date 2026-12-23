@@ -11,7 +11,7 @@ export function Skeleton({ className }: { className?: string }) {
 /** Labelled loading region: announces `label` once; children are skeletons sized like the real content. */
 export function LoadingState({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div role="status" className={cx("min-w-0", className)}>
+    <div role="status" aria-busy="true" className={cx("min-w-0", className)}>
       <span className="sr-only">{label}</span>
       {children}
     </div>

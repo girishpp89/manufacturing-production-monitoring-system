@@ -183,3 +183,17 @@ describe("AlertsView", () => {
     expect(screen.getByRole("dialog", { name: "Alert not found" })).toBeInTheDocument();
   });
 });
+
+describe("AlertDetailDrawer announcements", () => {
+  it("announces the acknowledgement inside the drawer (the page toast is inert behind the modal)", async () => {
+    const user = userEvent.setup();
+    nav.search = "alert=AL-001";
+    renderAlerts();
+    const state = document.getElementById("alert-ack-state")!;
+    expect(state).toHaveAttribute("aria-live", "polite");
+    expect(state).toHaveTextContent("Unacknowledged");
+    await user.click(screen.getByRole("button", { name: "Acknowledge Alert" }));
+    await user.click(screen.getByRole("button", { name: "Confirm Acknowledgement" }));
+    expect(state).toHaveTextContent("Acknowledged 22 Dec, 6:00 PM by Demo supervisor");
+  });
+});

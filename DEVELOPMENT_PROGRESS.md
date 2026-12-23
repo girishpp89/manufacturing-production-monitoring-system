@@ -13,7 +13,8 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 6. Machine overview and inspection | ✅ Complete (approved 23 Dec 2026) |
 | 7. Work orders and update flow | ✅ Complete (approved 23 Dec 2026) |
 | 8. Alerts and exception handling | ✅ Complete (approved 23 Dec 2026) |
-| 9–12 | Not started |
+| 9. System states and accessibility | ✅ Complete (approved 23 Dec 2026) |
+| 10–12 | Not started |
 
 ---
 
@@ -599,3 +600,79 @@ Status: complete, approved 23 Dec 2026.
 ### Next: Phase 9 (system states and accessibility)
 
 - Exercise loading/empty/no-results/error/success/validation states across modules, keyboard and screen-reader review, storage/seed failure recovery, contrast and touch targets.
+
+## Phase 9 — System states and accessibility
+
+### Automated accessibility sweep (new, no extra dependency)
+
+`tests/e2e/support/audit.ts` + `tests/e2e/accessibility.spec.ts` audit 15 screens and overlays in all three viewport projects: dashboard (default and 21 Dec Plant B), machine drawer, machines (and no-results), work orders (and no-results), WO-102 detail, Update Status dialog showing a validation error, work-order not found, alerts (and the empty 21 Dec state), alert drawer, acknowledgement dialog, page not found. Checks:
+
+- Accessible names for every interactive element, dialog and image (Chromium's own accessibility tree via CDP).
+- One h1 and no skipped heading levels (in document order: the CDP tree is not in document order, found while testing the audit).
+- No duplicate IDs or broken `aria-labelledby` / `aria-describedby` / `aria-controls` references.
+- Text contrast of every visible text element, HTML and SVG (AA: 4.5:1, 3:1 for large text; disabled and visually hidden text exempt).
+- Targets at least 24×24px (WCAG 2.5.8), inline text links excepted.
+- Keyboard sweep of `/`, `/machines`, `/work-orders`, WO-102 and `/alerts`: every Tab stop has a visible 2px indicator and is not hidden behind the sticky header or bottom navigation.
+- A self-check plants one defect per check (low-contrast HTML and SVG text, 16px button, unnamed button, skipped heading, duplicate ID, link without a focus ring) and expects each to be reported, so the audit can actually fail.
+
+These are automated checks against WCAG 2.2 AA criteria, not a formal conformance claim. Not covered: a real screen-reader run (NVDA/VoiceOver), and the browser's own 200% zoom (reflow is checked by width instead).
+
+### Problems found and fixed
+
+- **Focus lost after acknowledging.** The Acknowledge button that opened the confirmation becomes a disabled "Acknowledged" button (React reuses the same element), so focus fell to `<body>`. `Dialog` now falls back in order: opener → `returnFocusRef` → a dialog still open underneath → `<main>`. Alerts list: focus goes to the row's View Details. Drawer: to the drawer title. Dashboard (the row disappears): to `<main>`. SVG openers (floor schematic machines) are now recognised too.
+- **Duplicate IDs on the Alerts page**: the acknowledged-note ID was rendered by both the table and the cards (one hidden by CSS); now unique per layout.
+- **Acknowledging inside the drawer was not announced**: the page's toast sits behind the modal drawer, where it is inert. The drawer's acknowledgement line is now a polite live region.
+- `LoadingState` now sets `aria-busy="true"`.
+
+### System states
+
+| State | Where it is shown | How it is verified |
+| --- | --- | --- |
+| Loading | Route and module skeletons (labelled, static) until client data renders | No-JS browser test: skeleton visible on every module |
+| No JavaScript | New `<noscript>` notice explaining why the skeleton stays | Notice present in the served HTML (Playwright parses pages as scripting-enabled, so `<noscript>` itself can't render in the test) |
+| Empty | Alerts on 20/21 Dec; dashboard panels per scope | Alerts e2e + audit |
+| No results | Machines, work orders, alerts with filters | Existing e2e + audit |
+| Not found | Unknown route, WO-999, AL-999, unknown machine | Existing e2e + audit |
+| Validation | Update Status without a delay reason | Existing e2e + audit (error wired via `aria-describedby`/`aria-invalid`) |
+| Success | Toasts (polite live region), drawer live region | Existing e2e + new unit test |
+| Storage blocked | Banner; changes apply for the visit; toast says "Recorded for this visit only"; nothing survives reload | New e2e (localStorage throws) |
+| Storage write failure | Banner "couldn't be saved"; dismissible | New e2e (quota error on our key) |
+| Saved data unreadable / other version | Banner; original data shown | Existing + new e2e |
+| Route error | `app/error.tsx` with Retry | Unit test: Retry re-runs the segment |
+| Root/seed error | New `app/global-error.tsx`: names an invalid dataset rather than showing wrong figures, with Retry | Unit test with a real `SeedValidationError` |
+
+Error boundaries are verified by unit tests, not in the browser: the app has no way to throw on purpose, and no hidden switch was added to production.
+
+### Other checks
+
+- Reflow: no horizontal scrolling at 320px and at 640px (1280px at 200% zoom) on the dashboard, machine drawer, machines, work orders, WO-102, alerts and the alert drawer.
+- Reduced motion: transitions are removed (`prefers-reduced-motion`).
+- Keyboard-only flows: acknowledgement from the list, the drawer and the dashboard; WO-106 Running → Delayed with reason, focus back on Update Status; sortable headers with Enter and Space and `aria-sort`; Tab and Shift+Tab never reach the page behind an open dialog.
+
+### Files
+
+- New: `src/app/global-error.tsx`, `tests/e2e/{accessibility,system-states}.spec.ts`, `tests/e2e/support/audit.ts`, `tests/unit/system-states.test.tsx`.
+- Changed: `src/components/ui/{Dialog,ConfirmationDialog}.tsx` (focus fallback), `src/components/alerts/{AlertsView,AlertDetailDrawer,AcknowledgeAlertDialog}.tsx` (return focus, unique IDs, live region), `src/components/feedback/states.tsx` (`aria-busy`), `src/app/layout.tsx` (`<noscript>`), `tests/unit/alerts.test.tsx`.
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 200/200 passed (12 files; 5 new) |
+| `npm run build` | Pass |
+| `npm run test:e2e` (3 workers) | 217 passed, 32 skipped by design, 0 failed. New: 15 audits and 5 keyboard sweeps per project, audit self-check, 5 keyboard flows, no-JS, blocked storage, failed write, version mismatch, reflow 320/640, reduced motion. |
+| Discrimination | Focus-fallback unit tests fail with the old Dialog logic; audit self-check confirms each check reports planted defects |
+| Source inputs | 13/13 unchanged |
+
+On this machine, running the browser suite with the default worker count sometimes crashed Chromium workers (`ERR_INSUFFICIENT_RESOURCES`), an environment limit; with 3 workers the full suite passes.
+
+### Known limits
+
+- After acknowledging inside the drawer, the success toast is hidden behind the drawer until it closes; the drawer shows and announces the result itself.
+- No reset-demo-data control yet (still awaiting your approval).
+- No manual screen-reader pass; automated checks only.
+
+### Next: Phase 10 (responsive refinement and Figma fidelity)
+
+- Screen-by-screen comparison with the Figma/Stitch frames at 1440/768/390 and the intermediate widths; spacing, typography and alignment fixes; record approved differences.

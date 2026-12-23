@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { ErrorState } from "@/components/feedback/states";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
@@ -19,6 +19,8 @@ interface ConfirmationDialogProps {
   /** May return a promise; the dialog stays open and shows a retryable error if it rejects. */
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
+  /** Where focus goes on close if the element that opened the dialog is gone or disabled. */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -38,6 +40,7 @@ export function ConfirmationDialog({
   tone = "primary",
   onConfirm,
   onCancel,
+  returnFocusRef,
 }: ConfirmationDialogProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +77,7 @@ export function ConfirmationDialog({
       eyebrow={eyebrow}
       dismissible={!busy}
       initialFocusRef={cancelRef}
+      returnFocusRef={returnFocusRef}
       footer={
         <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:flex md:justify-end">
           <Button ref={cancelRef} onClick={cancel} disabled={busy}>

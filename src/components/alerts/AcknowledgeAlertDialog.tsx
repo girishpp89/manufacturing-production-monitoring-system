@@ -1,5 +1,6 @@
 "use client";
 
+import type { RefObject } from "react";
 import { useToast } from "@/components/feedback/Toast";
 import { StatusBadge } from "@/components/ui/Badge";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
@@ -13,6 +14,8 @@ interface AcknowledgeAlertDialogProps {
   /** Alert to acknowledge; null keeps the dialog closed. */
   alert: Alert | null;
   onClose: () => void;
+  /** Focus target after confirming, when the Acknowledge button that opened it is replaced. */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
 /** What acknowledging does NOT change, phrased for the alert's own references. */
@@ -29,7 +32,7 @@ export function acknowledgementImpact(alert: Alert): string {
  * Confirmation step for acknowledging an alert (dashboard, Alerts list and alert drawer).
  * Confirm runs once; success closes the dialog and announces the result in a toast.
  */
-export function AcknowledgeAlertDialog({ alert, onClose }: AcknowledgeAlertDialogProps) {
+export function AcknowledgeAlertDialog({ alert, onClose, returnFocusRef }: AcknowledgeAlertDialogProps) {
   const { acknowledgeAlert } = useAppData();
   const { showToast } = useToast();
 
@@ -48,6 +51,7 @@ export function AcknowledgeAlertDialog({ alert, onClose }: AcknowledgeAlertDialo
       confirmLabel="Confirm Acknowledgement"
       busyLabel="Acknowledging…"
       onCancel={onClose}
+      returnFocusRef={returnFocusRef}
       onConfirm={() => {
         if (!alert) return;
         const result = acknowledgeAlert(alert.id);

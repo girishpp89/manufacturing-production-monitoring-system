@@ -38,13 +38,33 @@ export interface DialogProps {
   footer?: ReactNode;
   /** Element to focus on open. Defaults to the title, so the dialog name is read first. */
   initialFocusRef?: RefObject<HTMLElement | null>;
-  /** Focus target on close when the opener no longer exists. */
+  /** Focus target on close when the opener no longer exists or can't take focus (e.g. now disabled). */
   returnFocusRef?: RefObject<HTMLElement | null>;
   /** Defaults to true for side drawers, false for centred (form/confirmation) dialogs. */
   closeOnBackdrop?: boolean;
   /** False while an action is in progress: Escape, backdrop and × are ignored. */
   dismissible?: boolean;
   closeLabel?: string;
+}
+
+/**
+ * Returns focus after a dialog closes. The opener comes first; if it was removed or can't
+ * take focus (an Acknowledge button replaced by a disabled "Acknowledged"), try the
+ * caller's fallback, then a dialog still open underneath (e.g. the alert drawer), then
+ * the main content, so keyboard and screen-reader users are never dropped on <body>.
+ */
+function restoreFocus(opener: HTMLElement | SVGElement | null, fallback: HTMLElement | null) {
+  const candidates: (HTMLElement | SVGElement | null)[] = [
+    opener,
+    fallback,
+    document.querySelector<HTMLElement>("dialog[open] [data-dialog-title]"),
+    document.getElementById("main-content"),
+  ];
+  for (const candidate of candidates) {
+    if (!candidate?.isConnected) continue;
+    candidate.focus();
+    if (document.activeElement === candidate) return;
+  }
 }
 
 export function Dialog({
@@ -74,7 +94,9 @@ export function Dialog({
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
 
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // SVG openers count too (the dashboard floor schematic's machine nodes).
+    const active = document.activeElement;
+    const opener = active !== document.body && (active instanceof HTMLElement || active instanceof SVGElement) ? active : null;
     const fallback = returnFocusRef?.current ?? null;
     if (!dialog.open) dialog.showModal();
     const releaseScroll = lockScroll();
@@ -86,8 +108,7 @@ export function Dialog({
         dialog.close();
       }
       releaseScroll();
-      const target = opener?.isConnected ? opener : fallback;
-      target?.focus();
+      restoreFocus(opener, fallback);
     };
   }, [open, initialFocusRef, returnFocusRef]);
 
@@ -134,7 +155,7 @@ export function Dialog({
         <header className="flex items-start gap-3 border-b border-border bg-surface-subtle px-4 py-4 md:px-6">
           <div className="min-w-0 flex-1">
             {eyebrow ? <div className="mb-2 flex flex-wrap items-center gap-2">{eyebrow}</div> : null}
-            <h2 ref={titleRef} id={titleId} tabIndex={-1} className="text-section text-on-surface focus:outline-none">
+            <h2 ref={titleRef} id={titleId} tabIndex={-1} data-dialog-title className="text-section text-on-surface focus:outline-none">
               {title}
             </h2>
             {description ? (
