@@ -33,7 +33,7 @@ export function WorkOrderStatusDialog({ order, mode, onClose }: WorkOrderStatusD
   const { showToast } = useToast();
   const formId = useId();
   const reasonRef = useRef<HTMLTextAreaElement>(null);
-  const statusRef = useRef<HTMLSelectElement>(null);
+  const statusRef = useRef<HTMLButtonElement>(null);
   const saving = useRef(false);
 
   const options = statusOptions(order);
@@ -127,19 +127,16 @@ export function WorkOrderStatusDialog({ order, mode, onClose }: WorkOrderStatusD
                 {...control}
                 ref={statusRef}
                 value={status}
-                onChange={(event) => {
-                  setStatus(event.target.value as OrderStatus);
+                onValueChange={(next) => {
+                  setStatus(next as OrderStatus);
                   setErrors({});
                 }}
-              >
-                {options.map((option) => (
-                  <option key={option.status} value={option.status} disabled={!option.allowed}>
-                    {option.status}
-                    {option.current ? " (current)" : ""}
-                    {!option.allowed ? " (unavailable)" : ""}
-                  </option>
-                ))}
-              </Select>
+                options={options.map((option) => ({
+                  value: option.status,
+                  label: `${option.status}${option.current ? " (current)" : ""}${!option.allowed ? " (unavailable)" : ""}`,
+                  disabled: !option.allowed,
+                }))}
+              />
             )}
           </FormField>
         )}

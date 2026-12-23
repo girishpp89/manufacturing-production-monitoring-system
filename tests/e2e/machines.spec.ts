@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseOption } from "./support/select";
+import { clearDemoStorage } from "./support/storage";
 
 // Phase 6: machine overview and inspection on the production build (CLAUDE.md §14 flow 3, §9.2).
 
@@ -12,7 +14,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/machines");
-  await page.evaluate(() => window.localStorage.clear());
+  await clearDemoStorage(page);
   await page.reload();
 });
 
@@ -36,7 +38,7 @@ test("summary and cards follow the baseline, exceptions first", async ({ page },
 test("search, line and status filters combine, survive reload and clear", async ({ page }) => {
   await page.getByRole("searchbox", { name: "Search by machine ID or name" }).fill("station");
   await expect(page.getByText("Showing 3 of 6 machines")).toBeVisible();
-  await page.getByRole("combobox", { name: "Production line" }).selectOption("B-L1");
+  await chooseOption(page.getByRole("combobox", { name: "Production line" }), "B-L1");
   await expect(cards(page)).toHaveCount(1);
   await expect(cards(page).first()).toHaveAttribute("data-machine-id", "M05");
   await expect(page).toHaveURL(/q=station/);
@@ -45,7 +47,7 @@ test("search, line and status filters combine, survive reload and clear", async 
   await page.reload();
   await expect(cards(page)).toHaveCount(1);
 
-  await page.getByRole("combobox", { name: "Machine status" }).selectOption("Running");
+  await chooseOption(page.getByRole("combobox", { name: "Machine status" }), "Running");
   await expect(page.getByText("No machines match")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(cards(page)).toHaveCount(6);

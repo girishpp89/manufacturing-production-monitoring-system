@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Icon } from "@/components/ui/Icon";
 import { TextInput } from "@/components/ui/inputs";
+import { DemoCredentialsHint } from "./DemoCredentialsHint";
 import { DEMO_CREDENTIALS, LOGIN_PARAMS, checkCredentials, navigateTo, safeNextPath, startSession } from "@/lib/auth";
 
 /** No external changes to watch: only "server render vs. running in the browser" matters. */
@@ -48,7 +49,7 @@ export function LoginForm() {
       return;
     }
     if (!checkCredentials(username, password)) {
-      setFormError("Username or password is incorrect. Use the demo credentials shown below the form.");
+      setFormError("Username or password is incorrect. Open Demo credentials below for the demo account.");
       usernameRef.current?.focus();
       return;
     }
@@ -69,8 +70,8 @@ export function LoginForm() {
   const invalidCredentials = formError !== null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-5" aria-describedby={formError ? formErrorId : undefined}>
+    <div className="flex flex-col gap-3">
+      <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-4" aria-describedby={formError ? formErrorId : undefined}>
         <FormField label="Username" required error={errors.username}>
           {(control) => (
             <TextInput
@@ -138,26 +139,7 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <section aria-labelledby="demo-credentials-title" className="flex flex-col gap-3 rounded-card border border-border bg-surface-subtle p-4">
-        <div className="flex items-start gap-2">
-          <Icon name="info" size={20} className="mt-px shrink-0 text-primary" />
-          <div className="min-w-0">
-            <h2 id="demo-credentials-title" className="text-label text-on-surface">
-              Demo credentials
-            </h2>
-            <p className="text-body text-on-surface-secondary">Sign in as the Shift Supervisor with:</p>
-          </div>
-        </div>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 pl-7">
-          <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">Username</dt>
-          <dd className="font-mono text-mono break-all text-on-surface">{DEMO_CREDENTIALS.username}</dd>
-          <dt className="text-caption tracking-wide text-on-surface-secondary uppercase">Password</dt>
-          <dd className="font-mono text-mono break-all text-on-surface">{DEMO_CREDENTIALS.password}</dd>
-        </dl>
-        <Button size="sm" onClick={fillDemo} disabled={!ready} className="self-start sm:ml-7">
-          Fill in demo credentials
-        </Button>
-      </section>
+      <DemoCredentialsHint onFill={fillDemo} disabled={!ready} />
     </div>
   );
 }

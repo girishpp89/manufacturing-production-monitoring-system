@@ -35,11 +35,20 @@ The app opens on a sign-in page for the Shift Supervisor. Use the demo account s
 | --- | --- |
 | `supervisor` | `Shift@2026` |
 
-- "Fill in demo credentials" on the sign-in page fills both fields.
+- Hover, focus or tap **Demo credentials** (info icon) under the Sign in button to see them in a popover; "Fill in demo credentials" there fills both fields.
 - A link to any page while signed out (for example `/alerts?date=2026-12-21`) opens sign-in first, then returns to that exact page and filters.
 - **Log out**: the sidebar footer (desktop), the icon at the bottom of the rail (tablet), or the account button in the page header (phones). Logging out keeps your saved demo edits.
 - You stay signed in for 7 days or until you log out (cookie `prodmon-os-session`).
 - **This is a demo gate, not security.** The credentials are public, checked in the browser, and the session is a plain cookie that a Next.js proxy checks before each page. There is no user database, password storage or server-side session.
+
+## First-run tour
+
+The first time the Dashboard opens in a browser, a welcome dialog offers an 8-step guided tour for a new Shift Supervisor. The tour covers the filters, the exception KPIs, Priority Alerts, Recent Work Orders, the floor schematic and the navigation. Each step highlights the real part of the page and explains what to do there.
+
+- **Not now**, Escape or × closes the welcome; it doesn't come back. **Help** (the `?` button in every page header) replays the tour any time. From another page it opens the Dashboard first, keeping the global filters.
+- In the tour: **Next** / **Back** or the arrow keys move between steps. **Skip tour** or Escape ends it, and focus returns to Help.
+- The tour is orientation only: it never changes data, filters or alert state.
+- Whether the tour was seen is stored in this browser under the localStorage key `prodmon-os:onboarding:v1`; delete it to see the welcome again.
 
 ## Demo data
 
@@ -55,7 +64,7 @@ Next.js 16.5 (App Router, Cache Components) · React 19.3 · TypeScript 5.9 (str
 
 The Inter and JetBrains Mono fonts are self-hosted through `next/font`: they're downloaded at build time, so the browser never requests them from Google.
 
-Icons are 44 [Material Symbols](https://github.com/google/material-design-icons) Outlined paths (Apache License 2.0, © Google). They were copied from `@material-symbols/svg-400@0.51.0` into `src/components/ui/icon-paths.ts`, so the app has no icon font or runtime icon package.
+Icons are 45 [Material Symbols](https://github.com/google/material-design-icons) Outlined paths (Apache License 2.0, © Google). They were copied from `@material-symbols/svg-400@0.51.0` into `src/components/ui/icon-paths.ts`, so the app has no icon font or runtime icon package.
 
 ## Project layout
 
@@ -96,7 +105,9 @@ All images in [`screenshots/`](screenshots/) are captured from the running produ
 
 | Area | Files |
 | --- | --- |
-| Sign-in | `login-{desktop-1440,tablet-768,mobile-390,mobile-320}`, `login-error-desktop-1440` (wrong password), `logout-confirm-desktop-1440`, `logout-confirm-mobile-390` |
+| Sign-in | `login-{desktop-1440,tablet-768,mobile-390,mobile-320}`, `login-error-desktop-1440` (wrong password), `login-credentials-popover-{desktop-1440,mobile-390}`, `logout-confirm-desktop-1440`, `logout-confirm-mobile-390` |
+| First-run tour | `onboarding-welcome-desktop-1440`, `onboarding-step-desktop-1440` (Priority Alerts highlighted), `onboarding-step-mobile-390` (Filters button highlighted) |
+| Global filters | `filters-drawer-desktop-1440` (right-hand drawer), `filters-sheet-mobile-390` (bottom sheet) |
 | Dashboard | `dashboard-desktop-1440`, `dashboard-tablet-768`, `dashboard-mobile-390`, `dashboard-mobile-320`, `dashboard-plant-b-desktop-1440` (filtered), `dashboard-trend-table-desktop-1440` (chart data table) |
 | Machines | `machines-{desktop-1440,tablet-768,mobile-390}`, `machine-inspection-desktop-1440`, `machine-inspection-mobile-390`, `machine-inspection-from-floor-svg-desktop-1440` (M04 opened from the schematic with the keyboard) |
 | Work orders | `work-orders-{desktop-1440,tablet-768,mobile-390}`, `work-orders-no-results-desktop-1440`, `work-order-detail-{desktop-1440,tablet-768,mobile-390}`, `work-order-update-desktop-1440`, `work-order-update-mobile-390`, `work-order-update-validation-mobile-390` (blank reason rejected), `work-order-saved-history-desktop-1440` (saved reason, history entry, toast), `work-order-not-found-desktop-1440` |
@@ -123,9 +134,9 @@ Lint, typecheck, unit, build and browser results are from the latest run, after 
 | Check | Result |
 | --- | --- |
 | `npm run lint`, `npm run typecheck` | Pass |
-| `npm test` (Vitest: KPIs against all `expectedKpis`, overdue, snapshots, transitions, persistence, components, demo sign-in) | 222/222 passed |
+| `npm test` (Vitest: KPIs against all `expectedKpis`, overdue, snapshots, transitions, persistence, components, demo sign-in, first-run tour) | 236/236 passed |
 | `npm run build` | Pass, no warnings |
-| `npm run test:e2e` (Playwright: desktop 1440, tablet 768, mobile 390, plus 320px checks; flows, accessibility audits, keyboard sweeps, system states) | 239 passed, 34 skipped by design (checks that only apply at certain widths, or that set their own widths and run once), 0 failed |
+| `npm run test:e2e` (Playwright: desktop 1440, tablet 768, mobile 390, plus 320px checks; flows, accessibility audits, keyboard sweeps, system states) | 252 passed, 30 skipped by design (checks that only apply at certain widths, or that set their own widths and run once), 0 failed |
 | Fresh `git clone` + `npm ci` + all of the above | Pass |
 | Visual and console checks at 320, 390, 768, 1024, 1280, 1440, 1920 and breakpoint edges | No page overflow, no clipped tables, no console errors |
 

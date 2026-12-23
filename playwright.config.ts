@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { SESSION_COOKIE, SESSION_VALUE } from "./src/lib/auth";
+import { ONBOARDING_SEEN } from "./tests/e2e/support/storage";
 
 const PORT = 3100;
 const baseURL = `http://localhost:${PORT}`;
@@ -24,7 +25,9 @@ export default defineConfig({
       cookies: [
         { name: SESSION_COOKIE, value: SESSION_VALUE, domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
       ],
-      origins: [],
+      // The first-run tour counts as seen, so its welcome dialog doesn't cover the pages under
+      // test; tests/e2e/onboarding.spec.ts starts without this entry.
+      origins: [{ origin: baseURL, localStorage: [ONBOARDING_SEEN] }],
     },
   },
   projects: [

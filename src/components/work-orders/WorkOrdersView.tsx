@@ -153,52 +153,53 @@ export function WorkOrdersView() {
               className="xl:min-w-48 xl:flex-1"
             />
             <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 xl:flex">
-              <Select aria-label="Status" value={list.status ?? ""} onChange={(e) => refine({ status: (e.target.value || null) as WorkOrderListFilters["status"] })} className="xl:w-40">
-                <option value="">All Statuses</option>
-                {ORDER_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </Select>
-              <Select aria-label="Priority" value={list.priority ?? ""} onChange={(e) => refine({ priority: (e.target.value || null) as WorkOrderListFilters["priority"] })} className="xl:w-40">
-                <option value="">All Priorities</option>
-                {PRIORITIES.map((priority) => (
-                  <option key={priority} value={priority}>
-                    {priority}
-                  </option>
-                ))}
-              </Select>
-              <Select aria-label="Line" value={list.lineId ?? ""} onChange={(e) => refine({ lineId: e.target.value || null })} className="min-[360px]:col-span-2 md:col-span-1 xl:w-40">
-                <option value="">All Lines</option>
-                {linesInScope.map((line) => (
-                  <option key={line.id} value={line.id}>
-                    {filters.plantId === null ? `${line.id} · ${plantLabel(line.plantId)}` : line.id}
-                  </option>
-                ))}
-              </Select>
+              <Select
+                aria-label="Status"
+                value={list.status ?? ""}
+                onValueChange={(next) => refine({ status: (next || null) as WorkOrderListFilters["status"] })}
+                options={[{ value: "", label: "All Statuses" }, ...ORDER_STATUSES.map((status) => ({ value: status, label: status }))]}
+                className="xl:w-40"
+              />
+              <Select
+                aria-label="Priority"
+                value={list.priority ?? ""}
+                onValueChange={(next) => refine({ priority: (next || null) as WorkOrderListFilters["priority"] })}
+                options={[{ value: "", label: "All Priorities" }, ...PRIORITIES.map((priority) => ({ value: priority, label: priority }))]}
+                className="xl:w-40"
+              />
+              <Select
+                aria-label="Line"
+                value={list.lineId ?? ""}
+                onValueChange={(next) => refine({ lineId: next || null })}
+                options={[
+                  { value: "", label: "All Lines" },
+                  ...linesInScope.map((line) => ({
+                    value: line.id,
+                    label: filters.plantId === null ? `${line.id} · ${plantLabel(line.plantId)}` : line.id,
+                  })),
+                ]}
+                className="min-[360px]:col-span-2 md:col-span-1 xl:w-40"
+              />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 min-[90rem]:flex-nowrap">
             {/* Column headers sort the table; cards get a sort menu instead. */}
-            <label className="flex min-w-0 basis-full items-center gap-2 md:basis-auto md:flex-1 xl:hidden">
-              <span className="text-label whitespace-nowrap text-on-surface-secondary">Sort</span>
+            <div className="flex min-w-0 basis-full items-center gap-2 md:basis-auto md:flex-1 xl:hidden">
+              <span id="work-order-sort-label" className="text-label whitespace-nowrap text-on-surface-secondary">
+                Sort
+              </span>
               <Select
+                aria-labelledby="work-order-sort-label"
                 value={sortChoiceValue(list)}
-                onChange={(e) => {
-                  const choice = SORT_CHOICES.find((c) => c.value === e.target.value);
+                onValueChange={(next) => {
+                  const choice = SORT_CHOICES.find((c) => c.value === next);
                   if (choice) refine({ sort: choice.sort, direction: choice.direction });
                 }}
+                options={SORT_CHOICES.map((choice) => ({ value: choice.value, label: choice.label }))}
                 className="min-w-0 flex-1 md:max-w-72 md:flex-none"
-              >
-                {SORT_CHOICES.map((choice) => (
-                  <option key={choice.value} value={choice.value}>
-                    {choice.label}
-                  </option>
-                ))}
-              </Select>
-            </label>
+              />
+            </div>
             {list.exceptionsOnly ? (
               <span className="inline-flex min-h-11 items-center gap-2 rounded-btn border border-critical-border bg-critical-bg pr-1 pl-3 text-label text-critical">
                 <Icon name="warning" size={18} />

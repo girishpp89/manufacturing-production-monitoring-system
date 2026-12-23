@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { auditAccessibilityTree, auditContrast, auditDom, auditFocusOrder, auditTargetSize } from "./support/audit";
+import { ONBOARDING_SEEN } from "./support/storage";
 
 // Demo sign-in and Log out. These tests start signed out (the config signs every other test in).
-test.use({ storageState: { cookies: [], origins: [] } });
+// Signed out, but with the first-run tour already seen (its welcome is covered in onboarding.spec.ts).
+test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:3100", localStorage: [ONBOARDING_SEEN] }] } });
 
 const username = (page: Page) => page.getByRole("textbox", { name: /Username/ });
 const password = (page: Page) => page.locator("input[name=password]");
@@ -46,9 +48,17 @@ test("empty and wrong credentials are explained and nothing is signed in", async
   await expect(page).toHaveURL(/\/login\?next=%2Fmachines$/);
 });
 
-test("the demo credentials hint fills the form; /login while signed in goes to the console", async ({ page }) => {
+test("the demo credentials popover fills the form; /login while signed in goes to the console", async ({ page }) => {
   await page.goto("/login");
-  const hint = page.getByRole("region", { name: "Demo credentials" });
+  const trigger = page.getByRole("button", { name: "Demo credentials" });
+  const hint = page.getByRole("group", { name: "Demo credentials" });
+  await expect(hint).toBeHidden();
+  // Hover shows it, and it stays open while the pointer moves into it.
+  await trigger.hover();
+  await expect(hint).toBeVisible();
+  await hint.hover();
+  await page.waitForTimeout(400);
+  await expect(hint).toBeVisible();
   await expect(hint).toContainText("supervisor");
   await expect(hint).toContainText("Shift@2026");
   await hint.getByRole("button", { name: "Fill in demo credentials" }).click();
@@ -77,8 +87,13 @@ test("Log out: cancel keeps the session; confirm signs out, keeps demo edits and
   await logoutTrigger(page).click();
   await page.getByRole("dialog", { name: "Log out of ProdMon OS?" }).getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login\?signedOut=1$/);
-  await expect(page.getByRole("status").filter({ hasText: "You have signed out." })).toBeVisible();
+  const notice = page.getByText("You have signed out. Your demo edits are kept.");
+  await expect(notice).toBeVisible();
   expect(await page.evaluate(() => window.localStorage.getItem("prodmon-os:demo-overrides"))).toBe('{"marker":true}');
+
+  // The confirmation hides itself after a few seconds and the flag leaves the address.
+  await expect(notice).toBeHidden({ timeout: 8000 });
+  await expect(page).toHaveURL(/\/login$/);
 
   // Back must not show the console again.
   await page.goBack();
@@ -108,6 +123,11 @@ test("sign-in page: accessibility audits, keyboard focus and no overflow from 32
     focus: await auditFocusOrder(page),
   };
   expect(issues).toEqual({ tree: [], dom: [], contrast: [], targets: [], focus: [] });
+
+  // With the credentials popover open (tap/click), the same audits pass.
+  await page.getByRole("button", { name: "Demo credentials" }).click();
+  await expect(page.getByRole("group", { name: "Demo credentials" })).toBeVisible();
+  expect({ contrast: await auditContrast(page), targets: await auditTargetSize(page), dom: await auditDom(page) }).toEqual({ contrast: [], targets: [], dom: [] });
 
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });

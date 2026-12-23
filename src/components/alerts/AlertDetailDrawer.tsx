@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { useRetainedValue } from "@/hooks/useRetainedValue";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
 import { describeFilters, hrefWithGlobalFilters, plantLabel, shiftLabel, type GlobalFilters } from "@/lib/filters";
@@ -53,7 +54,9 @@ function RelatedCard({ label, title, detail, action }: { label: string; title: R
  * context switch, never a silent one.
  */
 export function AlertDetailDrawer({ alertId, dataset, filters, pathname, onClose, onAcknowledge }: AlertDetailDrawerProps) {
-  const alert = alertId ? dataset.alerts.find((a) => a.id === alertId) : undefined;
+  // Keeps the last alert shown while the drawer slides out after closing.
+  const shownId = useRetainedValue(alertId);
+  const alert = shownId ? dataset.alerts.find((a) => a.id === shownId) : undefined;
 
   if (alertId && !alert) {
     return (

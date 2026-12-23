@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseOption } from "./support/select";
+import { clearDemoStorage } from "./support/storage";
 
 // Phase 7: work-order list, detail and the status-update flow on the production build
 // (CLAUDE.md §14 flows 4–5, 7).
@@ -15,10 +17,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/work-orders");
-  await page.evaluate(() => {
-    window.localStorage.clear();
-    window.sessionStorage.clear();
-  });
+  await clearDemoStorage(page, { session: true });
   await page.reload();
 });
 
@@ -34,7 +33,7 @@ test("list: urgency order, summary, pagination and no overflow", async ({ page }
 
 test("search, filter and sort; detail and Back to Work Orders restore the list", async ({ page }) => {
   await page.getByRole("searchbox", { name: "Search by work order ID or product" }).fill("wo-10");
-  await page.getByRole("combobox", { name: "Priority" }).selectOption("High");
+  await chooseOption(page.getByRole("combobox", { name: "Priority" }), "High");
   await expect.poll(() => rowIds(page)).toEqual(["WO-106", "WO-101"]);
   await expect(page).toHaveURL(/q=wo-10/);
 
@@ -98,9 +97,12 @@ test("permitted transitions update every listing; Complete before target is unav
   await visibleButton(page, "Update Status").click();
   const dialog = page.getByRole("dialog", { name: "Update Work Order Status" });
   const status = dialog.getByRole("combobox", { name: /New Status/ });
-  await expect(status.locator("option", { hasText: "Complete" })).toBeDisabled();
+  await status.click();
+  await expect(page.getByRole("option", { name: "Complete (unavailable)" })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible(); // Escape closes the list, not the dialog
   await expect(dialog).toContainText("Needs 130 completed units (90 recorded)");
-  await status.selectOption("Delayed");
+  await chooseOption(status, "Delayed");
   await dialog.getByRole("textbox", { name: /Delay Reason/ }).fill("Die change on A-L1");
   await dialog.getByRole("button", { name: "Save Changes" }).click();
   await expect(page.getByRole("region", { name: "Current Delay Reason" })).toContainText("Die change on A-L1");
@@ -116,7 +118,7 @@ test("permitted transitions update every listing; Complete before target is unav
   // Queued → Running on WO-103.
   await page.goto("/work-orders/WO-103");
   await visibleButton(page, "Update Status").click();
-  await page.getByRole("combobox", { name: /New Status/ }).selectOption("Running");
+  await chooseOption(page.getByRole("combobox", { name: /New Status/ }), "Running");
   await page.getByRole("button", { name: "Save Changes" }).click();
   await expect(page.getByRole("region", { name: "Order overview" })).toContainText("Running");
   await expect(page.getByRole("region", { name: "Order overview" })).toContainText("0 of 60 units");

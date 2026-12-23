@@ -12,6 +12,8 @@ import { IconButton } from "./Button";
  *   placement="center" → centred modal ≥768px (update status, acknowledgement)
  *   placement="side"   → right drawer ≥768px (machine / alert details)
  *   below 768px both become a bottom sheet with a sticky footer.
+ * Sheets and drawers slide in and out, centred dialogs fade and scale; see `dialog[data-placement]`
+ * in globals.css (pure CSS on the [open] state, so closing animates too).
  */
 
 let scrollLocks = 0;
@@ -115,6 +117,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
+      data-placement={placement}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {

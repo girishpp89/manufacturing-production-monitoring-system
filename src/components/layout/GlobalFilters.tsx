@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { FormField } from "@/components/ui/FormField";
 import { Icon } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/inputs";
+import { useRetainedValue } from "@/hooks/useRetainedValue";
 import { cx } from "@/lib/cx";
 import {
   activeFilterCount,
@@ -20,86 +21,6 @@ import {
 /** Maps the select value ("" = All) back to a nullable id. */
 const toId = (value: string): string | null => (value === "" ? null : value);
 
-interface FilterBarProps {
-  /** Null while the URL has not been read yet (static shell): controls render disabled. */
-  filters: GlobalFilters | null;
-  onChange: (next: GlobalFilters) => void;
-  onReset: () => void;
-  className?: string;
-}
-
-/** Inline Plant / Shift / Date selects + Reset, used at ≥768px. Changes apply immediately. */
-export function GlobalFilterBar({ filters, onChange, onReset, className }: FilterBarProps) {
-  const id = useId();
-  const current = filters ?? DEFAULT_FILTERS;
-  const unavailable = filters === null;
-  const atDefaults = isDefaultFilters(current);
-
-  return (
-    <div role="group" aria-label="Global filters" className={cx("flex flex-wrap items-center gap-2", className)}>
-      <label htmlFor={`${id}-plant`} className="sr-only">
-        Plant
-      </label>
-      <Select
-        id={`${id}-plant`}
-        className="w-32"
-        value={current.plantId ?? ""}
-        disabled={unavailable}
-        onChange={(event) => onChange({ ...current, plantId: toId(event.target.value) })}
-      >
-        {plantOptions.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
-
-      <label htmlFor={`${id}-shift`} className="sr-only">
-        Shift
-      </label>
-      <Select
-        id={`${id}-shift`}
-        className="w-32"
-        value={current.shiftId ?? ""}
-        disabled={unavailable}
-        onChange={(event) => onChange({ ...current, shiftId: toId(event.target.value) })}
-      >
-        {shiftOptions().map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
-
-      <label htmlFor={`${id}-date`} className="sr-only">
-        Production date
-      </label>
-      <Select
-        id={`${id}-date`}
-        className="w-48"
-        value={current.date}
-        disabled={unavailable}
-        onChange={(event) => onChange({ ...current, date: event.target.value })}
-      >
-        {dateOptions.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
-
-      <Button
-        icon="restartAlt"
-        onClick={onReset}
-        disabled={unavailable || atDefaults}
-        title={atDefaults ? "Filters are already at the defaults" : undefined}
-      >
-        Reset<span className="hidden xl:inline"> Filters</span>
-      </Button>
-    </div>
-  );
-}
-
 interface FilterSheetProps {
   filters: GlobalFilters | null;
   onApply: (next: GlobalFilters) => void;
@@ -107,25 +28,30 @@ interface FilterSheetProps {
 }
 
 /**
- * Mobile (<768px): a "Filters" button that opens a bottom sheet. Choices are staged in a
- * draft and only applied with "Apply filters"; closing (×, Escape) discards the draft.
+ * Global Plant / Shift / Date filters, at every width: a "Filters" header button that opens a
+ * right-hand drawer (a bottom sheet below 768px), which keeps the header short. Choices are
+ * staged in a draft and only applied with "Apply filters"; closing (×, Escape, backdrop)
+ * discards the draft. The button shows how many filters differ from the defaults.
  */
-export function MobileFilterSheet({ filters, onApply, className }: FilterSheetProps) {
+export function FilterDrawer({ filters, onApply, className }: FilterSheetProps) {
   const [draft, setDraft] = useState<GlobalFilters | null>(null);
   const current = filters ?? DEFAULT_FILTERS;
   const count = activeFilterCount(current);
   const open = draft !== null;
   const close = () => setDraft(null);
+  // The fields stay visible (read from the last draft) while the drawer slides out.
+  const shown = useRetainedValue(draft);
 
   return (
     <>
       <Button
         icon="tune"
         // Icon-only on phones (the header also holds the account button and bell); the
-        // accessible name and the change count stay.
+        // accessible name and the change count stay. Labelled "Filters" from 768px.
         className={cx("max-md:relative max-md:w-11 max-md:px-0", className)}
         disabled={filters === null}
         aria-haspopup="dialog"
+        data-tour="filters"
         aria-label={count > 0 ? `Filters, ${count} changed from default` : "Filters"}
         onClick={() => setDraft(current)}
       >
@@ -143,6 +69,7 @@ export function MobileFilterSheet({ filters, onApply, className }: FilterSheetPr
       <Dialog
         open={open}
         onClose={close}
+        placement="side"
         title="Filters"
         description="Applies to the dashboard, machines, work orders and alerts."
         footer={
@@ -163,39 +90,31 @@ export function MobileFilterSheet({ filters, onApply, className }: FilterSheetPr
           </div>
         }
       >
-        {draft ? (
+        {shown ? (
           <div className="flex flex-col gap-4">
             <FormField label="Plant">
               {(field) => (
-                <Select {...field} value={draft.plantId ?? ""} onChange={(e) => setDraft({ ...draft, plantId: toId(e.target.value) })}>
-                  {plantOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <Select
+                  {...field}
+                  value={shown.plantId ?? ""}
+                  onValueChange={(next) => setDraft({ ...shown, plantId: toId(next) })}
+                  options={plantOptions}
+                />
               )}
             </FormField>
             <FormField label="Shift">
               {(field) => (
-                <Select {...field} value={draft.shiftId ?? ""} onChange={(e) => setDraft({ ...draft, shiftId: toId(e.target.value) })}>
-                  {shiftOptions(true).map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <Select
+                  {...field}
+                  value={shown.shiftId ?? ""}
+                  onValueChange={(next) => setDraft({ ...shown, shiftId: toId(next) })}
+                  options={shiftOptions(true)}
+                />
               )}
             </FormField>
             <FormField label="Production date" hint="Only dates with recorded production in the demo dataset.">
               {(field) => (
-                <Select {...field} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })}>
-                  {dateOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+                <Select {...field} value={shown.date} onValueChange={(next) => setDraft({ ...shown, date: next })} options={dateOptions} />
               )}
             </FormField>
           </div>

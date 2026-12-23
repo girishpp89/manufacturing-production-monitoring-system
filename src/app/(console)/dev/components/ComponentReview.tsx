@@ -91,11 +91,7 @@ export function ComponentReview() {
           <FormField label="Search">{(f) => <SearchInput {...f} placeholder="Search ID or product…" />}</FormField>
           <FormField label="New Status" required>
             {(f) => (
-              <Select {...f} defaultValue="Delayed">
-                {ORDER_STATUSES.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </Select>
+              <Select {...f} defaultValue="Delayed" options={ORDER_STATUSES.map((s) => ({ value: s, label: s }))} />
             )}
           </FormField>
           <FormField label="Operator">{(f) => <TextInput {...f} defaultValue="Vikram Shah" />}</FormField>
@@ -196,11 +192,7 @@ export function ComponentReview() {
         <div className="flex flex-col gap-4">
           <FormField label="New Status" required>
             {(f) => (
-              <Select {...f} defaultValue="Delayed">
-                {ORDER_STATUSES.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </Select>
+              <Select {...f} defaultValue="Delayed" options={ORDER_STATUSES.map((s) => ({ value: s, label: s }))} />
             )}
           </FormField>
           <FormField label="Delay Reason" labelHint="(Required when Delayed)" required>

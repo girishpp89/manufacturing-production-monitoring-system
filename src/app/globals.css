@@ -68,6 +68,11 @@
   --text-page-title--line-height: 2.25rem;
   --text-page-title--letter-spacing: -0.3px;
   --text-page-title--font-weight: 600;
+  /* Console page-header title: sized so the header row matches the sidebar brand block (owner request). */
+  --text-header-title: 1.375rem;
+  --text-header-title--line-height: 1.75rem;
+  --text-header-title--letter-spacing: -0.2px;
+  --text-header-title--font-weight: 600;
   --text-section: 1.25rem;
   --text-section--line-height: 1.75rem;
   --text-section--letter-spacing: -0.1px;
@@ -90,8 +95,8 @@
 
   /* Shape and elevation */
   --radius-badge: 6px;
-  --radius-btn: 8px;
-  --radius-card: 12px;
+  --radius-btn: 12px; /* owner request: rounder than DESIGN.md's 8px */
+  --radius-card: 16px; /* owner request: rounder than DESIGN.md's 12px */
   --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
   --shadow-overlay: 0 8px 24px -8px rgb(15 23 42 / 0.2);
 
@@ -122,10 +127,142 @@
     outline-offset: 2px;
   }
 
+  /*
+   * Thin, light-grey scrollbars everywhere (page, drawers, tables, sheets), owner request.
+   * Standard properties for Chrome 121+, Edge and Firefox; the ::-webkit-scrollbar rules
+   * cover Safari, which ignores them. Thumb uses the strong-border token, darker on hover.
+   */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--color-border-strong);
+      border: 2px solid transparent;
+      border-radius: 9999px;
+      background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--color-on-surface-muted);
+    }
+  }
+
   /* Native <dialog> backdrop uses the token scrim. */
   dialog::backdrop {
     background-color: var(--color-scrim);
   }
+
+  /*
+   * Dialog motion (owner request, modelled on shadcn's drawer): bottom sheets slide up and
+   * side drawers slide in from the right, centred dialogs fade and scale from 95%. Closing
+   * reverses it. Pure CSS: @starting-style animates the entry, and transitioning `display`
+   * and `overlay` with allow-discrete keeps the closed dialog painted in the top layer until
+   * the exit finishes. Browsers without these features open and close instantly, as before.
+   * The reduced-motion rule below shortens every transition to ~0.
+   */
+  dialog[data-placement] {
+    --dialog-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    translate: 0 100%;
+    transition:
+      translate 500ms var(--dialog-ease),
+      opacity 500ms var(--dialog-ease),
+      scale 500ms var(--dialog-ease),
+      overlay 500ms allow-discrete,
+      display 500ms allow-discrete;
+  }
+
+  dialog[data-placement][open] {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    dialog[data-placement][open] {
+      translate: 0 100%;
+    }
+  }
+
+  @media (min-width: 768px) {
+    dialog[data-placement="side"] {
+      translate: 100% 0;
+    }
+
+    @starting-style {
+      dialog[data-placement="side"][open] {
+        translate: 100% 0;
+      }
+    }
+
+    dialog[data-placement="center"] {
+      translate: 0 0;
+      opacity: 0;
+      scale: 0.95;
+      transition-duration: 200ms;
+    }
+
+    dialog[data-placement="center"][open] {
+      opacity: 1;
+      scale: 1;
+    }
+
+    @starting-style {
+      dialog[data-placement="center"][open] {
+        translate: 0 0;
+        opacity: 0;
+        scale: 0.95;
+      }
+    }
+  }
+
+  dialog[data-placement]::backdrop {
+    background-color: transparent;
+    transition:
+      background-color 500ms var(--dialog-ease, ease),
+      overlay 500ms allow-discrete,
+      display 500ms allow-discrete;
+  }
+
+  dialog[data-placement][open]::backdrop {
+    background-color: var(--color-scrim);
+  }
+
+  @starting-style {
+    dialog[data-placement][open]::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+/* Select listbox (components/ui/Select.tsx): a short fade and drop when it opens. */
+.select-popover {
+  transition:
+    opacity 120ms ease-out,
+    translate 120ms ease-out;
+}
+
+@starting-style {
+  .select-popover:popover-open {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* Guided tour (components/onboarding/TourCard.tsx): spotlight and card glide between steps. */
+.tour-motion {
+  transition-property: top, left, width, height;
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @utility tabular {
@@ -140,5 +277,22 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /*
+   * Owner decision: drawers, sheets and dialogs keep their slide even when the system asks
+   * for reduced motion (e.g. Windows "Animation effects" off), because an instant pop read
+   * as abrupt. It is a single, user-triggered, non-looping movement. The more specific
+   * selector restores the durations the `*` rule above removed.
+   */
+  dialog[data-placement],
+  dialog[data-placement]::backdrop {
+    transition-duration: 500ms !important;
+  }
+
+  @media (min-width: 768px) {
+    dialog[data-placement="center"] {
+      transition-duration: 200ms !important;
+    }
   }
 }

@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { applyGlobalFilters } from "./support/filters";
+import { clearDemoStorage } from "./support/storage";
 
 // Phase 5: production dashboard on the production build (CLAUDE.md §14 flows 1–3, 6).
 
@@ -14,7 +16,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 test.beforeEach(async ({ page }) => {
   // Fresh demo data for every test (persisted edits live in localStorage).
   await page.goto("/");
-  await page.evaluate(() => window.localStorage.clear());
+  await clearDemoStorage(page);
   await page.reload();
 });
 
@@ -43,28 +45,23 @@ test("default dashboard shows the baseline KPIs, orders, alerts, trend and plant
   await expectNoHorizontalOverflow(page);
 });
 
-test("filters recompute every panel together and Reset restores the defaults", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name.startsWith("mobile"), "inline filters ≥768px; the mobile sheet is covered in shell.spec");
-  const filters = page.getByRole("group", { name: "Global filters" });
-
-  await filters.getByRole("combobox", { name: "Plant" }).selectOption("PA");
+test("filters recompute every panel together and Reset restores the defaults", async ({ page }) => {
+  await applyGlobalFilters(page, { plant: "PA" });
   await expect(kpi(page, "Production Shortfall")).toContainText("120");
   await expect(kpi(page, "Machine Availability")).toContainText("3/3");
   await expect(kpi(page, "Target Achievement")).toContainText("76%");
   await expect(page.getByRole("region", { name: "Priority Alerts" }).getByText("1 unacknowledged")).toBeVisible();
 
-  await filters.getByRole("combobox", { name: "Plant" }).selectOption("PB");
-  await filters.getByRole("combobox", { name: "Shift" }).selectOption("S1");
+  await applyGlobalFilters(page, { plant: "PB", shift: "S1" });
   await expect(kpi(page, "Planned Production")).toContainText("200");
 
-  await filters.getByRole("combobox", { name: "Plant" }).selectOption("");
-  await filters.getByRole("combobox", { name: "Shift" }).selectOption("S2");
+  await applyGlobalFilters(page, { plant: "", shift: "S2" });
   await expect(kpi(page, "Target Achievement")).toContainText("69.23%");
 
-  await filters.getByRole("combobox", { name: "Production date" }).selectOption("2026-12-21");
+  await applyGlobalFilters(page, { date: "2026-12-21" });
   await expect(page.getByRole("region", { name: "Production Trend: Planned vs. Actual" })).toContainText("20 Dec–21 Dec 2026");
 
-  await filters.getByRole("button", { name: /Reset/ }).click();
+  await applyGlobalFilters(page, { reset: true });
   await expect(page).toHaveURL(/\/$/);
   await expect(kpi(page, "Target Achievement")).toContainText("77.5%");
 });

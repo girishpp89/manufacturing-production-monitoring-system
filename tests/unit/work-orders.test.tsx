@@ -21,6 +21,7 @@ import {
   summarizeWorkOrders,
   workOrderListParamValues,
 } from "@/utils/work-orders";
+import { openSelect, pickOption } from "./select-helpers";
 
 const nav = vi.hoisted(() => ({
   pathname: "/work-orders",
@@ -281,7 +282,7 @@ describe("work-order detail and status update", () => {
     renderDetail("WO-102");
     expect(screen.getByTestId("kpi")).toHaveTextContent("active=3 delayed=1 actual=620");
     await user.click(screen.getByRole("button", { name: "Update Status" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: /New Status/ }), "Running");
+    await pickOption(user, screen.getByRole("combobox", { name: /New Status/ }), "Running");
     expect(screen.queryByRole("textbox", { name: /Delay Reason/ })).not.toBeInTheDocument();
     expect(screen.getByRole("dialog")).toHaveTextContent("will be cleared and kept in the activity history");
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
@@ -301,9 +302,10 @@ describe("work-order detail and status update", () => {
     expect(screen.getByRole("region", { name: "Order overview" })).toHaveTextContent("Overdue");
     await user.click(screen.getByRole("button", { name: "Update Status" }));
     const select = screen.getByRole("combobox", { name: /New Status/ });
-    expect(within(select).getByRole("option", { name: "Complete (unavailable)" })).toBeDisabled();
     expect(select).toHaveAccessibleDescription(/Needs 130 completed units \(90 recorded\)/);
-    await user.selectOptions(select, "Delayed");
+    const list = await openSelect(user, select);
+    expect(within(list).getByRole("option", { name: "Complete (unavailable)" })).toHaveAttribute("aria-disabled", "true");
+    await pickOption(user, select, "Delayed");
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
     expect(screen.getByRole("textbox", { name: /Delay Reason/ })).toHaveAttribute("aria-invalid", "true");
     await user.type(screen.getByRole("textbox", { name: /Delay Reason/ }), "Bracket die change");

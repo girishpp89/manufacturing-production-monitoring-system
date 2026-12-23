@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { useRetainedValue } from "@/hooks/useRetainedValue";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
 import { hrefWithGlobalFilters, plantLabel, shiftLabel, type GlobalFilters } from "@/lib/filters";
@@ -41,8 +42,10 @@ function SectionTitle({ children }: { children: ReactNode }) {
  */
 export function MachineInspectionDrawer({ machineId, dataset, filters, onClose }: MachineInspectionDrawerProps) {
   const open = machineId !== null;
+  // Keeps the last machine shown while the drawer slides out after closing.
+  const shownId = useRetainedValue(machineId);
   // Ignore the plant filter so a linked machine from another plant still resolves.
-  const state = machineId ? machineStates(dataset, { ...filters, plantId: null }).find((s) => s.machine.id === machineId) : undefined;
+  const state = shownId ? machineStates(dataset, { ...filters, plantId: null }).find((s) => s.machine.id === shownId) : undefined;
 
   if (open && !state) {
     return (

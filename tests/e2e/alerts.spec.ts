@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseOption } from "./support/select";
+import { clearDemoStorage } from "./support/storage";
 
 // Phase 8: alert list, detail drawer and acknowledgement on the production build
 // (CLAUDE.md §14 flow 6, plus deep links, filters and responsive checks).
@@ -16,10 +18,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/alerts");
-  await page.evaluate(() => {
-    window.localStorage.clear();
-    window.sessionStorage.clear();
-  });
+  await clearDemoStorage(page, { session: true });
   await page.reload();
 });
 
@@ -72,9 +71,9 @@ test("AL-001: details, cancel changes nothing, confirm 3 → 2, fault and delay 
 });
 
 test("filters mirror the URL, show no-results and clear; empty date has a true empty state", async ({ page }) => {
-  await page.getByRole("combobox", { name: "Severity" }).selectOption("High");
+  await chooseOption(page.getByRole("combobox", { name: "Severity" }), "High");
   await expect.poll(() => entryIds(page)).toEqual(["AL-002", "AL-004"]);
-  await page.getByRole("combobox", { name: "Acknowledgement status" }).selectOption("acknowledged");
+  await chooseOption(page.getByRole("combobox", { name: "Acknowledgement status" }), "acknowledged");
   await expect(page.getByText("No alerts match")).toBeVisible();
   await expect(page).toHaveURL(/severity=High&status=acknowledged/);
   await page.getByRole("button", { name: "Clear filters" }).first().click();

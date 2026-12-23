@@ -872,3 +872,72 @@ Requested by the owner after Phase 12: a sign-in page for the Shift Supervisor w
 | `npm run test:e2e` (2 workers) | 239 passed, 34 skipped by design, 0 failed. The first run had 1 failure: the Phase 10 phone-header test measured the old layout. It was updated to check one untruncated line at 390 and 320px. New `auth.spec.ts` (18) covers deep-link redirect and return, errors, the hint, `/login` while signed in, Log out cancel/confirm, Back after Log out, the 404 status, and audits plus overflow on the sign-in page. The accessibility sweep now includes the Log out dialog. |
 | Dev server (`npm run dev`) | `/login` and all console pages at 1440 and 390: 0 console messages, no dev-overlay issues |
 | Screenshots | All recaptured signed in, plus 7 sign-in and Log out images (39 in total). No overflow or console errors; the not-found capture logs only its intended 404 document status. |
+
+## Post-submission revision: minimal sign-in page (23 Dec 2026)
+
+Owner feedback on the sign-in page: the left panel had too much on it, the whole page should fit on screen, and the credentials box should become an icon that shows them in a popover, to shorten the form.
+
+- `LoginShowcase` is now minimal: a tagline pill, the headline and one line of subtext, over a faint flat dot grid. Below them is a "product preview" of two overlapping cards that echo the console:
+  - an availability card: 4/6 and 66.67%, one status segment per machine grouped by plant, and status counts;
+  - an exception card: M04 Hydraulic Press, Fault, Plant B · Line B-L1, linked WO-102.
+  All values come from the seed's default context; the stat cards are removed. A first attempt with circular machine nodes on a line looked dated to the owner and was replaced.
+- New `DemoCredentialsHint`: a "Demo credentials" text button with an info icon. The popover opens above it on hover or keyboard focus, and stays open when clicked. It closes when the pointer leaves, when focus leaves, on Escape (focus returns to the trigger) or on a second click. It holds the username, password and "Fill in demo credentials". The wrong-credentials message now points to it.
+- Further owner requests:
+  - The signed-out confirmation hides itself after 5 seconds and drops `?signedOut=1` from the address.
+  - The sign-in sheet has large rounded corners (32px from 1024px; 24px top corners on smaller screens) and overlaps the teal panel, as in the owner's reference. This deliberately departs from the 12px card radius; the rest of the console is unchanged.
+  - The whole card is narrower: 64rem maximum, with a 26–30rem sign-in sheet.
+  - Rounder corners across the app: `--radius-card` 12px → 16px and `--radius-btn` 8px → 12px (buttons, inputs, selects). DESIGN.md is unchanged; this is a recorded owner-approved deviation.
+  - Header height: the inline Plant / Shift / Date / Reset row is replaced by a Filters button that opens `FilterDrawer`, a right-hand drawer (bottom sheet on phones) with the same staged Apply / Reset / discard behaviour phones already had. The filter context is shown next to the button from 1024px and on its own line below that. The dashboard header went from about 165px to 97px at 1440px. It was then aligned with the sidebar/rail brand block: from 768px the row is 80px plus a 1px border. The title uses a new `text-header-title` token (22px/28px 600, down from 28px/36px). From 1024px the back link on detail pages is a compact 24px line (WCAG 2.5.8 minimum; 40px or more on touch sizes). Measured: header 81px = brand block 81px on list and detail pages at 1024–1920px. At 768px the row is 80px, plus the filter-context line below it.
+  - Every drawer, sheet and dialog animates in and out (shadcn/vaul easing `cubic-bezier(0.32, 0.72, 0, 1)`, 500ms; centred dialogs fade and scale over 200ms). This is CSS only on the native dialog. The owner saw the drawers appear abruptly because Windows "Animation effects" was off, which makes Chrome report `prefers-reduced-motion: reduce`, and the global rule then removed every transition. At the owner's request, dialogs keep the full slide even when reduced motion is requested (a single, user-triggered, non-looping movement); every other transition still respects the setting. Measured in both modes: the side drawer goes from x=1440 to 980 over about 500ms and back; the phone sheet goes from y=844 to 378 and back. Measured in Chromium: the side drawer goes from x=1440 to 980 on open and back to 1439 on close; the phone sheet goes from y=844 to 378 and back. `useRetainedValue` keeps a drawer's content in place while it slides out.
+  - Every dropdown is the new themed `Select` (`src/components/ui/Select.tsx`) instead of the browser's native list. That covers the global filters; the alert, machine and work-order list filters; the phone sort menu; Update Status; and the dev component page. It follows the WAI-ARIA select-only combobox pattern. The listbox opens in the top layer (Popover API, with a fixed-position fallback), so it isn't clipped inside drawers and dialogs, and it flips upward near the bottom of the screen. Escape closes only the list, not the surrounding dialog (verified). Tests now pick options through `tests/e2e/support/select.ts` and `tests/unit/select-helpers.ts`. The keyboard-only update test now uses open, type-ahead "d", Enter.
+  - The whole app has thin, light-grey scrollbars (`scrollbar-width: thin`, strong-border token thumb, with a WebKit fallback).
+- `/login` fits the viewport on desktop (`h-dvh` card capped at 52rem, min 38rem). Measured with no vertical scroll at 1920x1080, 1890x868, 1440x900, 1366x768, 1280x720, 1024x768, 768x1024, 390x844 and 360x740. At 320x640 the page scrolls 90px, which is accepted for that size. No horizontal overflow at any size.
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 226/226 passed (popover, auto-hide notice and filter-drawer tests) |
+| `npm run build` | Pass |
+| `npm run test:e2e` (2 workers) | Popover change: 238 passed, 34 skipped, 0 failed. After the filter drawer, animations, radius and scrollbar changes: 243 passed, 30 skipped, 0 failed. The first run had 3 failures (one test in each viewport) where the filter-context text now matches twice; the test now asserts exactly one visible match. The inline-filter tests now use the drawer through a shared helper (`tests/e2e/support/filters.ts`) at every width. |
+| Screenshots | Sign-in images recaptured, plus `login-credentials-popover-{desktop-1440,mobile-390}`. All screenshots were then recaptured for the header, radius and scrollbar changes, with `filters-drawer-desktop-1440` and `filters-sheet-mobile-390` added (43 in total). No overflow or console errors. |
+
+## Post-submission revision: first-run walkthrough (24 Dec 2026)
+
+Owner question: how does a supervisor using the console for the first time know what to do? Owner decisions: a welcome dialog with a step-by-step guided tour on the real Dashboard, and a Help button in the header to replay it.
+
+- **When it shows:** the first time the Dashboard opens in a browser, after the demo data has loaded. "Start tour" runs 8 steps. "Not now", Escape or × stores `dismissed`, and the welcome doesn't return. Finishing or skipping stores `done` (localStorage `prodmon-os:onboarding:v1`). If storage fails, an in-memory value keeps it from repeating during the page's lifetime; no error is shown, because the tour isn't critical.
+- **Steps:**
+  1. What the console is (one shift, exceptions first, fictional data for 22 Dec 2026, edits saved in this browser).
+  2. The Filters button.
+  3. Operational Snapshot & Exceptions.
+  4. Priority Alerts (acknowledging doesn't resolve the fault or delay).
+  5. Recent Work Orders (View Details → Update Status / delay reason).
+  6. The floor schematic (for example M04 in Fault).
+  7. The navigation (and the bell count).
+  8. Help.
+
+  The wording uses the real control labels.
+- **Highlight:** a modal `<dialog>` makes the page behind inert (shown, not operated). A spotlight box over the target uses the scrim token as its shadow. The step card sits below, above or beside the target, or docks at the bottom when the target is taller than the screen, and always stays on screen. A missing or hidden target falls back to a centred card. The step title takes focus; Escape skips; ←/→ move. Afterwards focus returns to Help.
+- **Help** (`?` icon, "Help: take the tour") is in every page header. From another page it opens the Dashboard with the global filters kept, then starts the tour.
+- The tour is orientation only: it never changes data, filters or alerts (e2e checks that the alert count is unchanged after a tour).
+- **Files:**
+  - new: `src/lib/onboarding.ts`; `src/components/onboarding/{TourProvider,WelcomeDialog,TourCard}.tsx`.
+  - changed: `PageHeader` (HelpButton), `GlobalFilters` (`data-tour="filters"`), `app/(console)/layout.tsx` (provider), `globals.css` (`.tour-motion`).
+  - The `help` icon is from `@material-symbols/svg-400@0.51.0` (45 icons now).
+- **Tests:**
+  - `tests/unit/onboarding.test.tsx` (10 tests) and `tests/e2e/onboarding.spec.ts` (3 tests × 3 viewports).
+  - The Playwright config now seeds the "tour seen" flag, and the specs that reset demo data use `tests/e2e/support/storage.ts` `clearDemoStorage`, which keeps the flag. This keeps the welcome from covering the pages under test.
+- **Issues found while building:**
+  - On step 1, focus didn't reach the title: the card was `visibility: hidden` until measured, and the closing welcome dialog restored focus afterwards. Now the card is transparent until placed, and the title is focused in a passive effect.
+  - In jsdom, focus went back to "Start tour" inside the closed welcome dialog. Openers inside a closed dialog are now skipped.
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` (`vitest --maxWorkers=2`, low free memory on this machine) | 236/236 passed |
+| `npm run build` | Pass. The first attempt failed with an out-of-memory error at about 0.8 GB free; it passed when re-run unchanged. |
+| `npm run test:e2e` (`--workers=1`) | 252 passed, 30 skipped, 0 failed |
+| Manual run in Chromium (production build) | Full keyboard tour at 1440, 768, 390 and 320: card always on screen, no horizontal overflow, no console errors, focus back on Help, flag `done`. |
+| Screenshots | All recaptured with the flag set, plus `onboarding-welcome-desktop-1440`, `onboarding-step-desktop-1440` and `onboarding-step-mobile-390` (46 in total). Overflow 0; the only error is the intended 404 on WO-999. |
+| Source inputs | 13/13 SHA-256 unchanged |
+

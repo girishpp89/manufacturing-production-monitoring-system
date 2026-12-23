@@ -1,12 +1,14 @@
 import { SessionGuard } from "@/components/auth/SessionGuard";
 import { StorageNotice } from "@/components/feedback/StorageNotice";
 import { PrimaryNav } from "@/components/layout/PrimaryNav";
+import { TourProvider } from "@/components/onboarding/TourProvider";
 
 // Shell for the signed-in console (Dashboard, Machines, Work Orders, Alerts). The route group
 // "(console)" doesn't change any URL; it only keeps this navigation off the login page.
 export default function ConsoleLayout({ children }: LayoutProps<"/">) {
   return (
-    <>
+    // TourProvider: first-run welcome + guided tour, replayed from the header's Help button.
+    <TourProvider>
       <SessionGuard />
       <PrimaryNav />
       {/* Offset for the fixed navigation: bottom bar (<768px), rail (768–1279px), sidebar (≥1280px). */}
@@ -24,6 +26,6 @@ export default function ConsoleLayout({ children }: LayoutProps<"/">) {
         </noscript>
         {children}
       </main>
-    </>
+    </TourProvider>
   );
 }

@@ -106,32 +106,27 @@ export function MachinesView() {
             <Select
               aria-label="Production line"
               value={listFilters.lineId ?? ""}
-              onChange={(event) => setListFilters({ ...listFilters, lineId: event.target.value || null })}
+              onValueChange={(next) => setListFilters({ ...listFilters, lineId: next || null })}
+              options={[
+                { value: "", label: "All Lines" },
+                ...linesInScope.map((line) => ({
+                  value: line.id,
+                  label: filters.plantId === null ? `${line.id} · ${plantLabel(line.plantId)}` : line.id,
+                })),
+              ]}
               className="lg:w-52"
-            >
-              <option value="">All Lines</option>
-              {linesInScope.map((line) => (
-                <option key={line.id} value={line.id}>
-                  {filters.plantId === null ? `${line.id} · ${plantLabel(line.plantId)}` : line.id}
-                </option>
-              ))}
-            </Select>
+            />
             <Select
               aria-label="Machine status"
               value={listFilters.status ?? ""}
-              onChange={(event) =>
-                setListFilters({ ...listFilters, status: (event.target.value || null) as MachineListFilters["status"] })
-              }
+              onValueChange={(next) => setListFilters({ ...listFilters, status: (next || null) as MachineListFilters["status"] })}
+              options={[
+                { value: "", label: "All Statuses" },
+                ...MACHINE_STATUSES.map((status) => ({ value: status, label: status })),
+                ...(hasUnobserved || listFilters.status === "no-data" ? [{ value: "no-data", label: "No data" }] : []),
+              ]}
               className="lg:w-44"
-            >
-              <option value="">All Statuses</option>
-              {MACHINE_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-              {hasUnobserved || listFilters.status === "no-data" ? <option value="no-data">No data</option> : null}
-            </Select>
+            />
           </div>
           <div className="flex items-center justify-between gap-3 lg:ml-auto lg:justify-end">
             <p role="status" className="font-mono text-mono whitespace-nowrap text-on-surface-secondary">

@@ -17,6 +17,7 @@ import {
 import { seed, seedDates } from "@/lib/seed";
 import { countUnacknowledgedAlerts } from "@/utils/alerts";
 import { formatCalendarDate } from "@/utils/format";
+import { pickOption } from "./select-helpers";
 
 // Controllable stand-in for the App Router navigation hooks.
 const nav = vi.hoisted(() => ({
@@ -120,49 +121,46 @@ describe("PrimaryNav", () => {
 });
 
 describe("PageHeader", () => {
-  it("renders one h1, the bell and inline filters reflecting the URL", () => {
+  it("renders one h1, the bell, the filter context and a Filters button reflecting the URL", async () => {
+    const user = userEvent.setup();
     nav.search = "shift=S1";
     render(<PageHeader title="Production Dashboard" shortTitle="Dashboard" description="Live snapshot" />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Alerts, 2 unacknowledged in this context" })).toHaveAttribute("href", "/alerts?shift=S1");
-    const group = screen.getByRole("group", { name: "Global filters" });
-    expect(within(group).getByRole("combobox", { name: "Shift" })).toHaveValue("S1");
-    expect(within(group).getByRole("button", { name: /Reset/ })).toBeEnabled();
+    expect(screen.getAllByText("Shift A").length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "Filters, 1 changed from default" }));
+    const drawer = screen.getByRole("dialog", { name: "Filters" });
+    expect(within(drawer).getByRole("combobox", { name: /Shift/ })).toHaveAttribute("data-value", "S1");
+    expect(within(drawer).getByRole("button", { name: "Reset" })).toBeEnabled();
   });
 
-  it("updates the URL in place when a filter changes and on reset", async () => {
+  it("keeps local list parameters when filters are applied and when reset", async () => {
     const user = userEvent.setup();
     nav.pathname = "/machines";
-    nav.search = "q=press";
+    nav.search = "q=press&plant=PA&date=2026-12-21";
     render(<PageHeader title="Machine Overview" />);
-    const group = screen.getByRole("group", { name: "Global filters" });
-    expect(within(group).getByRole("button", { name: /Reset/ })).toBeDisabled();
-
-    await user.selectOptions(within(group).getByRole("combobox", { name: "Plant" }), "PA");
-    expect(nav.replace).toHaveBeenLastCalledWith("/machines?q=press&plant=PA", { scroll: false });
-
-    nav.search = "plant=PA&date=2026-12-21";
-    nav.replace.mockReset();
-    render(<PageHeader title="Machine Overview" />);
-    const second = screen.getAllByRole("group", { name: "Global filters" })[1]!;
-    await user.click(within(second).getByRole("button", { name: /Reset/ }));
-    expect(nav.replace).toHaveBeenLastCalledWith("/machines", { scroll: false });
+    await user.click(screen.getByRole("button", { name: /^Filters/ }));
+    const drawer = screen.getByRole("dialog", { name: "Filters" });
+    await user.click(within(drawer).getByRole("button", { name: "Reset" }));
+    expect(within(drawer).getByRole("button", { name: "Reset" })).toBeDisabled();
+    await user.click(within(drawer).getByRole("button", { name: "Apply filters" }));
+    expect(nav.replace).toHaveBeenLastCalledWith("/machines?q=press", { scroll: false });
   });
 
-  it("mobile sheet stages changes: close discards, Apply commits", async () => {
+  it("filter drawer stages changes: close discards, Apply commits", async () => {
     const user = userEvent.setup();
     render(<PageHeader title="Production Dashboard" />);
 
     await user.click(screen.getByRole("button", { name: "Filters" }));
     const sheet = screen.getByRole("dialog", { name: "Filters" });
-    await user.selectOptions(within(sheet).getByRole("combobox", { name: "Plant" }), "PB");
+    await pickOption(user, within(sheet).getByRole("combobox", { name: "Plant" }), "PB");
     await user.click(within(sheet).getByRole("button", { name: "Close" }));
     expect(nav.replace).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Filters" }));
     const reopened = screen.getByRole("dialog", { name: "Filters" });
-    expect(within(reopened).getByRole("combobox", { name: "Plant" })).toHaveValue("");
-    await user.selectOptions(within(reopened).getByRole("combobox", { name: /Shift/ }), "S2");
+    expect(within(reopened).getByRole("combobox", { name: "Plant" })).toHaveAttribute("data-value", "");
+    await pickOption(user, within(reopened).getByRole("combobox", { name: /Shift/ }), "S2");
     await user.click(within(reopened).getByRole("button", { name: "Apply filters" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/?shift=S2", { scroll: false });
   });

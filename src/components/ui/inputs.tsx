@@ -28,21 +28,8 @@ export function SearchInput({ className, ...rest }: SearchInputProps) {
   );
 }
 
-/** Native <select> (best keyboard, touch and screen-reader support) with the design's chevron. */
-export function Select({ className, children, ...rest }: ComponentProps<"select">) {
-  return (
-    <div className={cx("relative min-w-0", className)}>
-      <select className={cx(controlClasses, "min-h-11 cursor-pointer appearance-none pr-10 pl-3")} {...rest}>
-        {children}
-      </select>
-      <Icon
-        name="keyboardArrowDown"
-        size={20}
-        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-on-surface-secondary"
-      />
-    </div>
-  );
-}
+/** Themed select (custom listbox): see Select.tsx. Re-exported so form controls import from one place. */
+export { Select, type SelectOption, type SelectProps } from "./Select";
 
 export function Textarea({ className, rows = 3, ...rest }: ComponentProps<"textarea">) {
   return <textarea rows={rows} className={cx(controlClasses, "min-h-20 resize-y px-3 py-2.5", className)} {...rest} />;

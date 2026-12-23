@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseOption } from "./support/select";
 import { auditAccessibilityTree, auditContrast, auditDom, auditFocusOrder, auditTargetSize } from "./support/audit";
+import { clearDemoStorage } from "./support/storage";
 
 // Phase 9: automated accessibility sweep of every screen, drawer and dialog in all three
 // viewport projects (names, headings, ARIA references, contrast, target size, focus).
@@ -28,7 +30,7 @@ const SCENARIOS: Scenario[] = [
     open: async (page) => {
       await visibleButton(page, "Update Status").click();
       const dialog = page.getByRole("dialog", { name: "Update Work Order Status" });
-      await dialog.getByRole("combobox", { name: "New Status" }).selectOption("Delayed");
+      await chooseOption(dialog.getByRole("combobox", { name: "New Status" }), "Delayed");
       await dialog.getByRole("button", { name: "Save Changes" }).click();
       await expect(dialog.getByText(/reason/i).first()).toBeVisible();
     },
@@ -59,7 +61,7 @@ const SCENARIOS: Scenario[] = [
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page.evaluate(() => window.localStorage.clear());
+  await clearDemoStorage(page);
 });
 
 for (const scenario of SCENARIOS) {
@@ -177,9 +179,15 @@ test.describe("keyboard-only flows", () => {
     await trigger.focus();
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: "Update Work Order Status" });
-    await dialog.getByRole("combobox", { name: "New Status" }).focus();
-    await page.keyboard.press("ArrowDown"); // keyboard selection on a native select
-    await dialog.getByRole("combobox", { name: "New Status" }).selectOption("Delayed");
+    // Keyboard-only selection in the themed select: open, type-ahead to "Delayed", Enter.
+    const status = dialog.getByRole("combobox", { name: "New Status" });
+    await status.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(status).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("d");
+    await page.keyboard.press("Enter");
+    await expect(status).toHaveAttribute("data-value", "Delayed");
+    await expect(status).toBeFocused();
     await dialog.getByRole("textbox", { name: /Delay Reason/ }).focus();
     await page.keyboard.type("Fixture change-over overran");
     await dialog.getByRole("button", { name: "Save Changes" }).focus();

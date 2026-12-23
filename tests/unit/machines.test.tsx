@@ -15,6 +15,7 @@ import {
   hasMachineListFilters,
   parseMachineListFilters,
 } from "@/utils/machines";
+import { openSelect, pickOption } from "./select-helpers";
 
 const nav = vi.hoisted(() => ({
   pathname: "/machines",
@@ -132,12 +133,14 @@ describe("MachinesView", () => {
     expect(cardIds()).toEqual(["M04", "M05", "M01", "M02", "M03", "M06"]);
   });
 
-  it("scopes summary, lines and cards to Plant B", () => {
+  it("scopes summary, lines and cards to Plant B", async () => {
+    const user = userEvent.setup();
     nav.search = "plant=PB";
     renderMachines();
     expect(summary("Availability")).toContain("1/3");
     expect(cardIds()).toEqual(["M04", "M05", "M06"]);
-    const lines = within(screen.getByRole("combobox", { name: "Production line" })).getAllByRole("option").map((o) => o.textContent);
+    const list = await openSelect(user, screen.getByRole("combobox", { name: "Production line" }));
+    const lines = within(list).getAllByRole("option").map((o) => o.textContent);
     expect(lines).toEqual(["All Lines", "B-L1", "B-L2"]);
   });
 
@@ -162,7 +165,7 @@ describe("MachinesView", () => {
     expect(cardIds()).toHaveLength(6);
     expect(nav.replace).toHaveBeenLastCalledWith("/machines?date=2026-12-22", { scroll: false });
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Machine status" }), "Maintenance");
+    await pickOption(user, screen.getByRole("combobox", { name: "Machine status" }), "Maintenance");
     expect(cardIds()).toEqual(["M05"]);
     await user.click(screen.getByRole("button", { name: "Clear machine filters" }));
     expect(cardIds()).toHaveLength(6);

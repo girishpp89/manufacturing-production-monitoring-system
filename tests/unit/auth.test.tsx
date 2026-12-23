@@ -1,8 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { LogoutControl } from "@/components/auth/LogoutControl";
+import { SIGNED_OUT_NOTICE_MS, SignedOutNotice } from "@/components/auth/SignedOutNotice";
 import {
   DEMO_CREDENTIALS,
   SESSION_COOKIE,
@@ -20,6 +21,11 @@ const navigation = vi.hoisted(() => ({ navigateTo: vi.fn<(url: string) => void>(
 vi.mock("@/lib/auth", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/auth")>()),
   navigateTo: navigation.navigateTo,
+}));
+
+// SignedOutNotice reads the query string; read it from the jsdom location.
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
 beforeEach(() => {
@@ -125,10 +131,16 @@ describe("LoginForm", () => {
     window.history.replaceState({}, "", `/login?next=${encodeURIComponent("/machines?line=A-L1")}`);
     const user = userEvent.setup();
     render(<LoginForm />);
-    const hint = screen.getByRole("region", { name: "Demo credentials" });
+    const trigger = screen.getByRole("button", { name: "Demo credentials" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("group", { name: "Demo credentials" })).toBeNull();
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const hint = screen.getByRole("group", { name: "Demo credentials" });
     expect(within(hint).getByText(DEMO_CREDENTIALS.username)).toBeInTheDocument();
     expect(within(hint).getByText(DEMO_CREDENTIALS.password)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Fill in demo credentials" }));
+    await user.click(within(hint).getByRole("button", { name: "Fill in demo credentials" }));
+    expect(screen.queryByRole("group", { name: "Demo credentials" })).toBeNull();
     expect(username()).toHaveValue("supervisor");
     expect(screen.getByRole("button", { name: "Sign in" })).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Sign in" }));
@@ -140,9 +152,42 @@ describe("LoginForm", () => {
     window.history.replaceState({}, "", "/login?next=%2F%2Fevil.example");
     const user = userEvent.setup();
     render(<LoginForm />);
+    await user.click(screen.getByRole("button", { name: "Demo credentials" }));
     await user.click(screen.getByRole("button", { name: "Fill in demo credentials" }));
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(navigation.navigateTo).toHaveBeenCalledExactlyOnceWith("/");
+  });
+});
+
+describe("Demo credentials popover", () => {
+  it("opens on hover and keyboard focus, closes with Escape and returns focus", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    const trigger = screen.getByRole("button", { name: "Demo credentials" });
+    await user.hover(trigger);
+    expect(screen.getByRole("group", { name: "Demo credentials" })).toBeVisible();
+    await user.unhover(trigger);
+    await vi.waitFor(() => expect(screen.queryByRole("group", { name: "Demo credentials" })).toBeNull());
+
+    act(() => trigger.focus());
+    expect(screen.getByRole("group", { name: "Demo credentials" })).toBeVisible();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Fill in demo credentials" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("group", { name: "Demo credentials" })).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("a click pins it open until clicked again", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    const trigger = screen.getByRole("button", { name: "Demo credentials" });
+    await user.click(trigger);
+    await user.unhover(trigger);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.getByRole("group", { name: "Demo credentials" })).toBeVisible();
+    await user.click(trigger);
+    expect(screen.queryByRole("group", { name: "Demo credentials" })).toBeNull();
   });
 });
 
@@ -175,5 +220,31 @@ describe("LogoutControl", () => {
   it("the tablet rail trigger is a named icon button", () => {
     render(<LogoutControl trigger="rail" />);
     expect(screen.getByRole("button", { name: "Log out (Shift Supervisor)" })).toBeInTheDocument();
+  });
+});
+
+describe("SignedOutNotice", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("confirms the sign-out, then hides itself and drops the flag from the address (keeping next)", () => {
+    vi.useFakeTimers();
+    window.history.replaceState({}, "", "/login?next=%2Falerts&signedOut=1");
+    render(<SignedOutNotice />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("You have signed out. Your demo edits are kept.");
+
+    act(() => vi.advanceTimersByTime(SIGNED_OUT_NOTICE_MS - 1));
+    expect(status).toHaveTextContent("You have signed out.");
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(status).toBeEmptyDOMElement();
+    expect(window.location.pathname + window.location.search).toBe("/login?next=%2Falerts");
+  });
+
+  it("shows nothing on a normal visit", () => {
+    render(<SignedOutNotice />);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });

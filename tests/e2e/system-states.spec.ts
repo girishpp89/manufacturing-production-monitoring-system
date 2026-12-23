@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { clearDemoStorage } from "./support/storage";
 
 // Phase 9: system states that can be produced deterministically in the production build:
 // no JavaScript (loading skeletons + notice), blocked or failing storage, unreadable saved
@@ -78,7 +79,7 @@ test("saved data from another demo version is ignored with a message", async ({ 
   await page.reload();
   await expect(notice(page, "different version of the demo data")).toBeVisible();
   await expect(bell(page)).toHaveAccessibleName("Alerts, 3 unacknowledged in this context");
-  await page.evaluate(() => window.localStorage.clear());
+  await clearDemoStorage(page);
 });
 
 test("reflow: no horizontal scrolling at 320px and at 640px (1280px at 200% zoom)", async ({ page }, testInfo) => {

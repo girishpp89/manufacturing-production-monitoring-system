@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseOption } from "./support/select";
+import { applyGlobalFilters } from "./support/filters";
 
 // Phase 3: responsive shell, navigation forms and URL-backed global filters.
 
@@ -54,59 +56,47 @@ test.describe("navigation form per breakpoint", () => {
         const main = await page.locator("#main-content > header").boundingBox();
         expect(Math.round(main?.x ?? 0)).toBe(c.size);
       }
-      // Filters: inline at ≥768px, sheet button below.
-      const inline = page.getByRole("group", { name: "Global filters" });
-      const sheetButton = page.getByRole("button", { name: /^Filters/ });
-      if (c.form === "bottom") {
-        await expect(inline).toBeHidden();
-        await expect(sheetButton).toBeVisible();
-      } else {
-        await expect(inline).toBeVisible();
-        await expect(sheetButton).toBeHidden();
-      }
+      // Filters: one header button at every width (drawer ≥768px, bottom sheet below).
+      await expect(page.getByRole("button", { name: /^Filters/ })).toBeVisible();
       await expectNoHorizontalOverflow(page);
     });
   }
 });
 
-test("global filters update the URL, the alert count and survive navigation", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name.startsWith("mobile"), "inline filter bar is ≥768px; mobile sheet covered below");
+test("global filters update the URL, the alert count and survive navigation", async ({ page }) => {
   await page.goto("/");
   const bell = page.getByRole("link", { name: /^Alerts, .* in this context$/ });
   await expect(bell).toHaveAccessibleName("Alerts, 3 unacknowledged in this context");
 
-  const filters = page.getByRole("group", { name: "Global filters" });
-  await filters.getByRole("combobox", { name: "Plant" }).selectOption("PB");
+  await applyGlobalFilters(page, { plant: "PB" });
   await expect(page).toHaveURL(/\/\?plant=PB$/);
   await expect(bell).toHaveAccessibleName("Alerts, 2 unacknowledged in this context");
 
-  await filters.getByRole("combobox", { name: "Shift" }).selectOption("S2");
+  await applyGlobalFilters(page, { shift: "S2" });
   await expect(page).toHaveURL(/plant=PB&shift=S2$/);
   await expect(bell).toHaveAccessibleName("Alerts, none unacknowledged in this context");
 
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Machines" }).click();
   await expect(page).toHaveURL(/\/machines\?plant=PB&shift=S2$/);
-  const machineFilters = page.getByRole("group", { name: "Global filters" });
-  await expect(machineFilters.getByRole("combobox", { name: "Plant" })).toHaveValue("PB");
+  await expect(page.getByRole("button", { name: "Filters, 2 changed from default" })).toBeVisible();
 
-  await machineFilters.getByRole("button", { name: /Reset/ }).click();
+  await applyGlobalFilters(page, { reset: true });
   await expect(page).toHaveURL(/\/machines$/);
-  await expect(machineFilters.getByRole("button", { name: /Reset/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Filters", exact: true })).toBeVisible();
 
   // Back returns to the dashboard with the filters it had (filter edits do not add history).
   await page.goBack();
   await expect(page).toHaveURL(/\/\?plant=PB&shift=S2$/);
 });
 
-test("mobile filter sheet applies staged choices; closing discards them", async ({ page }, testInfo) => {
-  test.skip(!testInfo.project.name.startsWith("mobile"), "sheet is the <768px pattern");
+test("filter drawer applies staged choices; closing discards them", async ({ page }, testInfo) => {
   await page.goto("/work-orders");
   const header = page.locator("#main-content > header");
-  await expect(header.getByText("All Plants · All Shifts · 22 Dec")).toBeVisible();
+  await expect(header.getByText("All Plants · All Shifts · 22 Dec").filter({ visible: true })).toHaveCount(1);
 
   await page.getByRole("button", { name: "Filters" }).click();
   let sheet = page.getByRole("dialog", { name: "Filters" });
-  await sheet.getByRole("combobox", { name: "Plant" }).selectOption("PA");
+  await chooseOption(sheet.getByRole("combobox", { name: "Plant" }), "PA");
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL(/\/work-orders$/);
@@ -114,14 +104,15 @@ test("mobile filter sheet applies staged choices; closing discards them", async 
 
   await page.getByRole("button", { name: "Filters" }).click();
   sheet = page.getByRole("dialog", { name: "Filters" });
-  await sheet.getByRole("combobox", { name: "Plant" }).selectOption("PA");
-  await sheet.getByRole("combobox", { name: /Shift/ }).selectOption("S1");
+  await chooseOption(sheet.getByRole("combobox", { name: "Plant" }), "PA");
+  await chooseOption(sheet.getByRole("combobox", { name: /Shift/ }), "S1");
   await sheet.getByRole("button", { name: "Apply filters" }).click();
   await expect(page).toHaveURL(/\/work-orders\?plant=PA&shift=S1$/);
-  await expect(header.getByText("Plant A · Shift A · 22 Dec")).toBeVisible();
+  await expect(header.getByText("Plant A · Shift A · 22 Dec").filter({ visible: true })).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Filters, 2 changed from default" })).toBeVisible();
 
-  // Bottom nav does not cover the end of the page.
+  // Phones: the bottom nav does not cover the end of the page.
+  if (!testInfo.project.name.startsWith("mobile")) return;
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const last = await page.getByText(/^Showing \d+–\d+ of \d+ work orders$/).boundingBox();
   const nav = await navBox(page);
@@ -136,7 +127,7 @@ test("invalid filter values in a link are ignored and reported", async ({ page }
 test("detail header keeps context on the back link and hides filters", async ({ page }) => {
   await page.goto("/work-orders/WO-102?plant=PB");
   await expect(page.getByRole("link", { name: "Back to Work Orders" })).toHaveAttribute("href", "/work-orders?plant=PB");
-  await expect(page.getByRole("group", { name: "Global filters" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Filters/ })).toHaveCount(0);
 });
 
 // Phase 4: the shell's alert count comes from the shared store (seed + saved local edits).

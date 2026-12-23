@@ -154,26 +154,21 @@ export function AlertsView() {
           <Select
             aria-label="Severity"
             value={list.severity ?? ""}
-            onChange={(e) => setList({ ...list, severity: (e.target.value || null) as AlertListFilters["severity"] })}
+            onValueChange={(next) => setList({ ...list, severity: (next || null) as AlertListFilters["severity"] })}
+            options={[{ value: "", label: "All Severities" }, ...SEVERITIES.map((severity) => ({ value: severity, label: severity }))]}
             className="xl:w-40"
-          >
-            <option value="">All Severities</option>
-            {SEVERITIES.map((severity) => (
-              <option key={severity} value={severity}>
-                {severity}
-              </option>
-            ))}
-          </Select>
+          />
           <Select
             aria-label="Acknowledgement status"
             value={list.status ?? ""}
-            onChange={(e) => setList({ ...list, status: (e.target.value || null) as AlertListFilters["status"] })}
+            onValueChange={(next) => setList({ ...list, status: (next || null) as AlertListFilters["status"] })}
+            options={[
+              { value: "", label: "All Statuses" },
+              { value: "unacknowledged", label: "Unacknowledged" },
+              { value: "acknowledged", label: "Acknowledged" },
+            ]}
             className="xl:w-48"
-          >
-            <option value="">All Statuses</option>
-            <option value="unacknowledged">Unacknowledged</option>
-            <option value="acknowledged">Acknowledged</option>
-          </Select>
+          />
         </div>
       </Card>
 

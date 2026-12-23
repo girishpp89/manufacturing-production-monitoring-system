@@ -18,6 +18,7 @@ import {
   unacknowledgedBySeverity,
 } from "@/utils/alerts";
 import { machineStates } from "@/utils/kpi";
+import { pickOption } from "./select-helpers";
 
 const nav = vi.hoisted(() => ({
   pathname: "/alerts",
@@ -113,8 +114,8 @@ describe("AlertsView", () => {
   it("filters locally, mirrors the URL and clears to the full list", async () => {
     const user = userEvent.setup();
     renderAlerts();
-    await user.selectOptions(screen.getByRole("combobox", { name: "Severity" }), "Info");
-    await user.selectOptions(screen.getByRole("combobox", { name: "Acknowledgement status" }), "unacknowledged");
+    await pickOption(user, screen.getByRole("combobox", { name: "Severity" }), "Info");
+    await pickOption(user, screen.getByRole("combobox", { name: "Acknowledgement status" }), "unacknowledged");
     expect(screen.getByText("No alerts match")).toBeInTheDocument();
     expect(nav.replace).toHaveBeenLastCalledWith("/alerts?severity=Info&status=unacknowledged", { scroll: false });
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
