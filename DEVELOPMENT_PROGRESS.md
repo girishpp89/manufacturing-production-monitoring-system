@@ -15,8 +15,8 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 8. Alerts and exception handling | ✅ Complete (approved 23 Dec 2026) |
 | 9. System states and accessibility | ✅ Complete (approved 23 Dec 2026) |
 | 10. Responsive refinement and Figma fidelity | ✅ Complete (approved 23 Dec 2026) |
-| 11. Testing, performance and release candidate | ✅ Complete, awaiting approval |
-| 12. Final evidence and submission | Not started |
+| 11. Testing, performance and release candidate | ✅ Complete (approved 23 Dec 2026) |
+| 12. Final evidence and submission | ✅ Complete, awaiting approval |
 
 ---
 
@@ -792,3 +792,34 @@ These are single measurements on one machine against localhost, so treat them as
 ### Next: Phase 12 (final evidence and submission)
 
 - Final screenshots into `screenshots/`, README design rationale, rendering/performance summary, test evidence, AI/tool disclosure, known limitations, and a source ZIP or repository checklist (no push/publish without your approval).
+
+---
+
+## Phase 12 — Final evidence and submission preparation
+
+### Delivered
+
+- `screenshots/`: 32 PNGs captured from the production build (Chromium via Playwright, fresh storage per shot): dashboard 1440/768/390/320 plus filtered and chart-table views; machines and inspection (including M04 opened from the SVG with the keyboard); work-order list, no-results, detail at 3 widths, update dialog (desktop and mobile), blank-reason validation, saved reason with history and toast, not-found; alerts at 3 widths, detail drawer, acknowledgement dialog (desktop and mobile), acknowledged state (count 3 → 2), empty context. Every capture: no page overflow, no Next.js dev overlay, 0 console errors.
+- `README.md`: design links, screenshot index, design rationale, test evidence, tools/AI/third-party disclosure, known limitations, `npm ci` setup, and a Windows note (below).
+- Source ZIP check: the 168 tracked and new files (no `node_modules`, `.next`, `.git`, test output or build info), 5.9 MB. Unpacked elsewhere: `npm ci` (479 packages), `npm run build` and 200/200 unit tests pass.
+
+### Found in this phase
+
+- Vitest fails every file with "failed to find the current suite" when the terminal's working directory uses a lowercase drive letter (`d:\…`): two copies of Vitest get loaded. From `D:\…` everything passes. Setting `root` in `vitest.config.mts` did not help, so the config is unchanged and the README documents the workaround.
+- WO-102's "Fabrication / assembly" step shows Paused; that is the JSON value (`status: "Paused"`), not a derived label.
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run check` (lint, typecheck, unit) | Pass; 200/200 |
+| Production build | Unchanged since the Phase 11 run (no source changes in this phase) |
+| Playwright | Not rerun (no source changes); Phase 11 result: 218 passed, 34 skipped, 0 failed |
+| Personal data scan | No email addresses or secrets in tracked or new files; the owner's name appears only in `CLAUDE.md` |
+| Source inputs | 13/13 unchanged |
+
+### Owner actions before submitting
+
+- Open the Figma design and prototype links in a private window to confirm an evaluator can open them (editable design, component variants) — not verified from here.
+- Choose how to deliver: ZIP (command below) or a repository. Nothing has been pushed or published.
+- `git archive --format=zip --prefix=prodmon-os/ -o ../prodmon-os-source.zip HEAD` creates the ZIP from the committed tree, after the Phase 12 commit.
