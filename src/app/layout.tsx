@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { StorageNotice } from "@/components/feedback/StorageNotice";
 import { ToastProvider } from "@/components/feedback/Toast";
+import { AppDataProvider } from "@/context/AppDataProvider";
 import { PrimaryNav } from "@/components/layout/PrimaryNav";
 import "./globals.css";
 
@@ -24,8 +26,7 @@ export const metadata: Metadata = {
     default: "ProdMon OS",
     template: "%s · ProdMon OS",
   },
-  description:
-    "Production monitoring for supervisors: KPIs, machines, work orders and alerts. Fictional demo data.",
+  description: "Production monitoring for supervisors: KPIs, machines, work orders and alerts. Fictional demo data.",
 };
 
 export const viewport: Viewport = {
@@ -45,17 +46,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        <ToastProvider>
-          <PrimaryNav />
-          {/* Offset for the fixed navigation: bottom bar (<768px), rail (768–1279px), sidebar (≥1280px). */}
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="min-h-dvh min-w-0 pb-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] focus:outline-none md:pb-0 md:pl-rail xl:pl-sidebar"
-          >
-            {children}
-          </main>
-        </ToastProvider>
+        <AppDataProvider>
+          <ToastProvider>
+            <PrimaryNav />
+            {/* Offset for the fixed navigation: bottom bar (<768px), rail (768–1279px), sidebar (≥1280px). */}
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="min-h-dvh min-w-0 pb-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] focus:outline-none md:pb-0 md:pl-rail xl:pl-sidebar"
+            >
+              <StorageNotice />
+              {children}
+            </main>
+          </ToastProvider>
+        </AppDataProvider>
       </body>
     </html>
   );

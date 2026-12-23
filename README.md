@@ -2,7 +2,7 @@
 
 A responsive frontend for production supervisors. It covers plant KPIs, machine status, work orders and alerts, built on **fictional local data**, with no backend.
 
-> **Status:** Phase 3 (responsive app shell, navigation and URL-backed global filters) is complete. The screen content is still a placeholder; each screen is built in a later phase. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
+> **Status:** Phase 4 (validated data, KPI engine, local state and persistence) is complete. Screen content is still a placeholder; each screen is built in a later phase. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
 
 ## Prerequisites
 
@@ -30,6 +30,8 @@ npm run build && npm run start  # production build and server
 - The seed is `data/Production_Monitoring_Mock_Data.json`. The app treats it as read-only and never modifies it.
 - Demo reference time: **22 Dec 2026, 18:00 IST** (Asia/Kolkata). Default filter: All Plants / All Shifts / 22 Dec 2026.
 - All plants, people, orders and alerts are fictional.
+- Status updates and alert acknowledgements are saved in this browser's localStorage, under the key `prodmon-os:demo-overrides`. Clear that key (or site data) to return to the original demo data. If storage is blocked, changes last only for the current visit, and a message says so.
+- "Now" for overdue checks is the latest machine snapshot for the selected date and shift (22 Dec: 18:00, or 14:00 for Shift A), never the computer's clock.
 
 ## Stack
 
@@ -46,9 +48,11 @@ data/        unchanged source JSON (read-only seed)
 docs/        brief, PRD, research PDFs, DESIGN.md (unchanged inputs)
 src/app/     routes: /, /machines, /work-orders, /work-orders/[id], /alerts, plus loading/error/not-found
 src/components/  ui/ primitives, feedback/ states and toast, layout/ navigation, page header, filters
+src/context/ AppDataProvider (seed + saved local edits, shared by every screen)
 src/hooks/   useGlobalFilters (URL-backed Plant / Shift / Date)
-src/lib/     routes.ts, filters.ts (global filter contract), seed.ts, status.ts
-src/utils/   alerts.ts (alert scope and count), format.ts (dates)
+src/lib/     routes.ts, filters.ts, seed.ts + validate-dataset.ts, store/ (overrides, localStorage store), status.ts
+src/types/   domain.ts (entities), status.ts
+src/utils/   kpi.ts, time.ts (demo clock), transitions.ts, sorting.ts, pagination.ts, alerts.ts, format.ts
 tests/unit/  Vitest
 tests/e2e/   Playwright (desktop 1440, tablet 768, mobile 390, plus a 320px check)
 ```

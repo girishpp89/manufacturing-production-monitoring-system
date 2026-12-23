@@ -137,3 +137,35 @@ test("detail header keeps context on the back link and hides filters", async ({ 
   await expect(page.getByRole("link", { name: "Back to Work Orders" })).toHaveAttribute("href", "/work-orders?plant=PB");
   await expect(page.getByRole("group", { name: "Global filters" })).toHaveCount(0);
 });
+
+// Phase 4: the shell's alert count comes from the shared store (seed + saved local edits).
+test.describe("saved demo edits", () => {
+  const KEY = "prodmon-os:demo-overrides";
+
+  test("an acknowledgement saved in localStorage lowers the count after reload", async ({ page }) => {
+    await page.goto("/");
+    const bell = page.getByRole("link", { name: /^Alerts, .* in this context$/ });
+    await expect(bell).toHaveAccessibleName("Alerts, 3 unacknowledged in this context");
+    await page.evaluate((key) => {
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          schemaVersion: 1,
+          seedVersion: "1.0",
+          workOrders: {},
+          alerts: { "AL-001": { acknowledgedAt: "2026-12-22T18:00:00+05:30", acknowledgedBy: "Demo supervisor" } },
+        }),
+      );
+    }, KEY);
+    await page.reload();
+    await expect(bell).toHaveAccessibleName("Alerts, 2 unacknowledged in this context");
+  });
+
+  test("unreadable saved data falls back to the seed with a message", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate((key) => window.localStorage.setItem(key, "{broken"), KEY);
+    await page.reload();
+    await expect(page.getByRole("status").filter({ hasText: "Saved demo changes couldn't be read" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Alerts, .* in this context$/ })).toHaveAccessibleName("Alerts, 3 unacknowledged in this context");
+  });
+});

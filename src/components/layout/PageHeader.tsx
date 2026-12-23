@@ -7,7 +7,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { useGlobalFilters } from "@/hooks/useGlobalFilters";
 import { DEFAULT_FILTERS, describeFilters, hrefWithGlobalFilters, type GlobalFilters, type ParsedFilters } from "@/lib/filters";
 import { routes } from "@/lib/routes";
-import { seedAlerts } from "@/lib/seed";
+import { useAppData } from "@/context/AppDataProvider";
 import { countUnacknowledgedAlerts } from "@/utils/alerts";
 import { BrandMark } from "./BrandMark";
 import { GlobalFilterBar, InvalidFilterNotice, MobileFilterSheet } from "./GlobalFilters";
@@ -39,7 +39,8 @@ interface LiveState {
 }
 
 function AlertBell({ filters }: { filters: GlobalFilters | null }) {
-  const count = filters ? countUnacknowledgedAlerts(seedAlerts, filters) : null;
+  const { dataset } = useAppData();
+  const count = filters ? countUnacknowledgedAlerts(dataset.alerts, filters) : null;
   const label =
     count === null ? "Alerts" : count === 0 ? "Alerts, none unacknowledged in this context" : `Alerts, ${count} unacknowledged in this context`;
   return (

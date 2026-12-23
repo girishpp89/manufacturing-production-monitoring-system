@@ -8,7 +8,7 @@ import { useGlobalFilters } from "@/hooks/useGlobalFilters";
 import { cx } from "@/lib/cx";
 import { DEFAULT_FILTERS, hrefWithGlobalFilters, type GlobalFilters } from "@/lib/filters";
 import { isNavItemActive, primaryNav, routes } from "@/lib/routes";
-import { seedAlerts } from "@/lib/seed";
+import { useAppData } from "@/context/AppDataProvider";
 import { countUnacknowledgedAlerts } from "@/utils/alerts";
 import { BrandMark } from "./BrandMark";
 
@@ -117,7 +117,8 @@ function NavView({ pathname, filters, alertCount }: NavViewProps) {
 function LiveNav() {
   const pathname = usePathname();
   const { filters } = useGlobalFilters();
-  return <NavView pathname={pathname} filters={filters} alertCount={countUnacknowledgedAlerts(seedAlerts, filters)} />;
+  const { dataset } = useAppData();
+  return <NavView pathname={pathname} filters={filters} alertCount={countUnacknowledgedAlerts(dataset.alerts, filters)} />;
 }
 
 export function PrimaryNav() {

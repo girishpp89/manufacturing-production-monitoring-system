@@ -1,4 +1,6 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render as rtlRender, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { AppDataProvider } from "@/context/AppDataProvider";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -12,7 +14,7 @@ import {
   isDefaultFilters,
   parseGlobalFilters,
 } from "@/lib/filters";
-import { seedAlerts, seedDates } from "@/lib/seed";
+import { seed, seedDates } from "@/lib/seed";
 import { countUnacknowledgedAlerts } from "@/utils/alerts";
 import { formatCalendarDate } from "@/utils/format";
 
@@ -27,6 +29,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(nav.search),
   useRouter: () => ({ replace: nav.replace, push: vi.fn(), back: vi.fn(), prefetch: vi.fn(), refresh: vi.fn() }),
 }));
+
+// Shell components read alert state from the shared data provider.
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: AppDataProvider });
 
 beforeEach(() => {
   nav.pathname = "/";
@@ -90,7 +95,7 @@ describe("unacknowledged alert count (seed state)", () => {
     [{ ...DEFAULT_FILTERS, shiftId: "S2" }, 1],
     [{ ...DEFAULT_FILTERS, date: "2026-12-21" }, 0],
   ])("%o → %i", (filters, expected) => {
-    expect(countUnacknowledgedAlerts(seedAlerts, filters)).toBe(expected);
+    expect(countUnacknowledgedAlerts(seed.alerts, filters)).toBe(expected);
   });
 });
 

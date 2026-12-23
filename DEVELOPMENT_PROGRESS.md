@@ -7,8 +7,9 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 0. Audit and plan | ✅ Complete (approved 23 Dec 2026) |
 | 1. Scaffold and foundation | ✅ Complete (approved; commit `ffc863e`) |
 | 2. Design tokens and reusable UI | ✅ Complete (approved; commit `2a3e3aa`) |
-| 3. Responsive app shell and navigation | ✅ Complete (approved) |
-| 4–12 | Not started |
+| 3. Responsive app shell and navigation | ✅ Complete (approved; commit `9ee6859`) |
+| 4. Data, state and KPI engine | ✅ Complete (approved) |
+| 5–12 | Not started |
 
 ---
 
@@ -259,7 +260,79 @@ Status: complete and approved (23 Dec 2026).
 - Landscape phone safe areas: only the top and bottom insets are handled. Left/right notch insets are not padded.
 - The 200% zoom/reflow check is deferred to Phase 9/10.
 
-### Next: Phase 4 (data, state and KPI engine)
+## Phase 4 — Data, state and KPI engine
 
-- Typed, validated seed loader; selectors for KPIs, the latest snapshot per machine, overdue, trend and scoped alerts; reducer with persisted overrides (localStorage, versioned); transition rules.
-- Unit tests against every `expectedKpis` entry and the edge cases in CLAUDE.md §14. The alert count in the shell switches to store state.
+Status: complete and approved (23 Dec 2026), including the four decisions (12-hour plant time, edit timestamp rule, leaving Delayed clears the reason, reset UI deferred).
+
+### What was done
+
+- **Types and validated seed.** `src/types/domain.ts` holds the entity types, named exactly as the JSON fields. `src/lib/validate-dataset.ts` is a hand-written validator with no new dependency. It checks:
+  - field types, enums and ISO timestamp format
+  - unique IDs, duplicate snapshots per machine/date/shift, and every foreign key (plant, line, shift, machine, work order, alert reference)
+  - that each line belongs to its plant
+  - rejected ≤ completed, passed + rejected = inspected
+  - that Delayed has a reason and Complete has reached its target
+  - that `acknowledged` agrees with `acknowledgedAt`
+
+  It reports every issue it finds. `src/lib/seed.ts` loads the seed through it and throws `SeedValidationError` if it fails, which shows the route error page. The JSON file is never written.
+- **Demo clock** (`src/utils/time.ts`). The reference time is the latest snapshot `observedAt` for the date (and shift, if one is selected), across all plants. On 22 Dec that gives 18:00 for All Shifts and Shift B, and 14:00 for Shift A. If a date has no snapshot, the end of the shift is used instead, in the dataset's offset. The computer's clock is never used.
+- **KPI engine** (`src/utils/kpi.ts`):
+  - Scope: `ordersInScope` filters by date, plant and assigned shift.
+  - `productionTotals`: planned; actual (including rejects); rejected; good; shortfall (negative when over target). Achievement and rejection are `null` (shown as "N/A") when the denominator is 0.
+  - `isOverdue`: not Complete, below target, and `dueAt` strictly before the reference time. Timestamps are compared as offset-aware instants.
+  - `machineStates`: the latest snapshot per machine; with a shift selected, that shift's snapshot. Machines are never summed. A machine with no snapshot is "unobserved", not Idle.
+  - `availability`: (Running + Idle) ÷ observed machines.
+  - `computeKpis`, `productionTrend` (dates up to the selected date, keeping plant and shift; `hasData` separates no data from zero) and `plantSummaries`.
+- **Orderings** (`src/utils/sorting.ts`, `src/utils/alerts.ts`):
+  - Work orders by urgency: overdue or Delayed first, then priority (Urgent > High > Normal), then due time, then id. Default order: WO-102, WO-106, WO-101, WO-103, then the Complete orders.
+  - Column sorts with explicit ranks.
+  - Machines with exceptions first: Fault, Maintenance, Idle, Running, then unobserved.
+  - Alerts: unacknowledged first, then severity, then oldest first (AL-001, AL-002, AL-004, AL-003, matching the Priority Alerts frame).
+  - `paginate` clamps the page number.
+- **Transitions** (`src/utils/transitions.ts`):
+  - Allowed moves: Queued → Running; Running → Delayed / Complete (Complete only when completed ≥ target); Delayed → Running. Complete is terminal.
+  - Delayed needs a reason (trimmed, not blank, at most 200 characters). The reason can be edited while the order stays Delayed.
+  - Leaving Delayed clears the active reason and records it as `previousReason` in the history.
+  - A save with nothing changed creates no activity entry.
+  - `statusOptions` explains blocked choices (e.g. "Needs 100 completed units (80 recorded)").
+- **Store and saved edits** (`src/lib/store/`, `src/context/AppDataProvider.tsx`):
+  - Only small overrides are stored: order status, delay reason, added activity, and alert acknowledgement. They are applied to the seed by entity ID.
+  - The provider uses `useSyncExternalStore`. Server render and hydration use the plain seed, so the first client render matches the HTML; saved edits are read right after.
+  - Storage key `prodmon-os:demo-overrides`, recording the schema version and the seed version.
+  - Malformed data or a version mismatch: the plain seed is used, with a message. Entries with unknown IDs or rule violations are dropped one by one, with a message.
+  - Storage unavailable or a write fails: the change still applies for this visit, and a message says it won't survive reload. Changes made in another tab are followed.
+  - Simulated time for an edit is the record date's reference time, or one minute after the record's latest event if that is later. The first WO-102 edit gets 18:00, the next 18:01. The actor is "Demo supervisor".
+  - Acknowledging an alert sets only `acknowledged`, `acknowledgedAt` and `acknowledgedBy`. Machines and orders are untouched, and re-acknowledging does nothing. `resetDemoData` exists in the store but has no UI yet: it needs your approval and a confirmation step.
+- **Shell wiring.** The nav and bell count now come from the store, so a saved acknowledgement changes them. `StorageNotice` (role=status, dismissible) shows storage problems above the page.
+
+### Decisions to confirm
+
+- **Time display:** 12-hour plant time ("11:45 AM", "22 Dec, 12:30 PM"), used everywhere. The Figma frames mix "11:42 AM" with "12:30".
+- **Edit timestamp rule** as above (record date's reference time, or one minute after its latest event). It is deterministic and never earlier than existing history.
+- **Leaving Delayed clears the active reason.** The reason stays in the activity history.
+- **Reset demo data:** available in the store, but not shown until you approve where it goes.
+
+### Files
+
+- New: `src/types/domain.ts`, `src/lib/validate-dataset.ts`, `src/lib/store/{overrides,data-store}.ts`, `src/context/AppDataProvider.tsx`, `src/components/feedback/StorageNotice.tsx`, `src/utils/{kpi,sorting,pagination,time,transitions}.ts`, `tests/unit/{kpi.test.ts,state.test.tsx}`.
+- Changed: `src/lib/seed.ts` (validated loader), `src/utils/{alerts,format}.ts` (scope, ordering, numbers, percentages, IST times), `src/app/layout.tsx` (provider and notice), `PrimaryNav`/`PageHeader` (count from the store), `tests/unit/shell.test.tsx`, `tests/e2e/shell.spec.ts`.
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Pass (0 problems) |
+| `npm run typecheck` | Pass |
+| `npm test` | 141/141 passed (7 files; 59 new). Includes every `expectedKpis` entry: all plants/shifts, Plant A/B, Shift A/B, and the three trend dates. |
+| `npm run build` | Pass (25 static pages) |
+| `npm run test:e2e` | 51 passed, 21 skipped by design. New: a saved acknowledgement lowers the count 3 → 2 after reload; unreadable saved data falls back to the seed with a message. No console or hydration errors on the route checks. |
+| Source inputs | 13/13 SHA-256 unchanged |
+
+### Known limits
+
+- Screens don't use the engine yet; the dashboard, machines, work orders and alerts are built in Phases 5–8.
+- The loading and error preview mechanisms for Phase 9 are not built yet.
+
+### Next: Phase 5 (production dashboard)
+
+- KPI cards, recent orders, priority alerts, the original floor SVG, the trend chart (Recharts, with a table alternative) and the plant overview, all from the Phase 4 selectors and responsive at every width.

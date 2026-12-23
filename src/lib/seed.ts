@@ -1,50 +1,38 @@
-// Minimal typed access to the read-only seed (data/Production_Monitoring_Mock_Data.json).
-// Phase 4 replaces this with the validated seed loader and full entity types;
-// the exported names here are kept so callers do not change.
+// The read-only seed: data/Production_Monitoring_Mock_Data.json, validated once at load.
+// The JSON file is never written; user edits are stored separately as overrides
+// (src/lib/store) and applied on top of this seed.
 import seedJson from "../../data/Production_Monitoring_Mock_Data.json";
-import type { Severity } from "@/types/status";
+import type { Dataset } from "@/types/domain";
+import { validateDataset } from "./validate-dataset";
 
-export interface SeedPlant {
-  id: string;
-  name: string;
+export class SeedValidationError extends Error {
+  constructor(readonly issues: string[]) {
+    super(`The demo dataset failed validation (${issues.length} issue${issues.length === 1 ? "" : "s"}): ${issues.slice(0, 5).join("; ")}`);
+    this.name = "SeedValidationError";
+  }
 }
 
-export interface SeedShift {
-  id: string;
-  name: string;
-  start: string;
-  end: string;
+/** Validates raw JSON or throws with every issue found (surfaces in the route error boundary). */
+export function loadSeed(raw: unknown): Dataset {
+  const result = validateDataset(raw);
+  if (!result.ok) throw new SeedValidationError(result.issues);
+  return result.dataset;
 }
 
-/** Alert fields needed for scoping and counting (full Alert type arrives in Phase 4). */
-export interface SeedAlertScope {
-  id: string;
-  date: string;
-  shiftId: string;
-  plantId: string;
-  severity: Severity;
-  acknowledged: boolean;
-}
+export const seed: Dataset = loadSeed(seedJson);
 
-export const seedPlants: readonly SeedPlant[] = seedJson.plants;
-export const seedShifts: readonly SeedShift[] = seedJson.shifts;
-export const seedAlerts: readonly SeedAlertScope[] = seedJson.alerts.map((alert) => ({
-  id: alert.id,
-  date: alert.date,
-  shiftId: alert.shiftId,
-  plantId: alert.plantId,
-  severity: alert.severity as Severity,
-  acknowledged: alert.acknowledged,
-}));
+export const seedPlants = seed.plants;
+export const seedShifts = seed.shifts;
+export const seedLines = seed.lines;
 
 /** Production dates that have data, ascending (YYYY-MM-DD). The date filter offers only these. */
-export const seedDates: readonly string[] = [...new Set(seedJson.workOrders.map((order) => order.productionDate))].sort();
+export const seedDates: readonly string[] = [...new Set(seed.workOrders.map((order) => order.productionDate))].sort();
 
-export const seedDefaultDate: string = seedJson.metadata.defaultDate;
-export const seedTimeZone: string = seedJson.metadata.timezone;
+export const seedDefaultDate: string = seed.metadata.defaultDate;
+export const seedTimeZone: string = seed.metadata.timezone;
 
 /** All work-order IDs present in the seed, in file order. */
-export const seedWorkOrderIds: readonly string[] = seedJson.workOrders.map((order) => order.id);
+export const seedWorkOrderIds: readonly string[] = seed.workOrders.map((order) => order.id);
 
 export function isSeedWorkOrderId(id: string): boolean {
   return seedWorkOrderIds.includes(id);
