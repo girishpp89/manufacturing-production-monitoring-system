@@ -17,6 +17,21 @@ if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.sho
   };
 }
 
+// jsdom has no ResizeObserver. This stand-in reports a fixed 600px width once, which is
+// enough for components that size SVG layouts from it (real sizing is checked in Playwright).
+if (typeof window !== "undefined" && !("ResizeObserver" in window)) {
+  class FixedResizeObserver {
+    constructor(private readonly callback: ResizeObserverCallback) {}
+    observe(target: Element) {
+      const entry = { target, contentRect: { width: 600, height: 400 } } as unknown as ResizeObserverEntry;
+      queueMicrotask(() => this.callback([entry], this as unknown as ResizeObserver));
+    }
+    unobserve() {}
+    disconnect() {}
+  }
+  (window as unknown as { ResizeObserver: typeof FixedResizeObserver }).ResizeObserver = FixedResizeObserver;
+}
+
 afterEach(() => {
   cleanup();
   window.localStorage.clear();

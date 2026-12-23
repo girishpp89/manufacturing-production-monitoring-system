@@ -123,7 +123,7 @@ export function Dialog({
         <header className="flex items-start gap-3 border-b border-border bg-surface-subtle px-4 py-4 md:px-6">
           <div className="min-w-0 flex-1">
             {eyebrow ? <div className="mb-2 flex flex-wrap items-center gap-2">{eyebrow}</div> : null}
-            <h2 ref={titleRef} id={titleId} tabIndex={-1} className="text-section text-on-surface">
+            <h2 ref={titleRef} id={titleId} tabIndex={-1} className="text-section text-on-surface focus:outline-none">
               {title}
             </h2>
             {description ? (

@@ -66,9 +66,14 @@ export function applyGlobalFilters(current: URLSearchParams, filters: GlobalFilt
   return next;
 }
 
-/** Link to another module carrying only the global filters (not module-local params). */
-export function hrefWithGlobalFilters(pathname: string, filters: GlobalFilters): string {
-  const query = applyGlobalFilters(new URLSearchParams(), filters).toString();
+/**
+ * Link to another module carrying only the global filters (not module-local params),
+ * plus optional extra params for the destination (e.g. { machine: "M04" }).
+ */
+export function hrefWithGlobalFilters(pathname: string, filters: GlobalFilters, extra: Record<string, string> = {}): string {
+  const params = applyGlobalFilters(new URLSearchParams(), filters);
+  for (const [key, value] of Object.entries(extra)) params.set(key, value);
+  const query = params.toString();
   return query ? `${pathname}?${query}` : pathname;
 }
 

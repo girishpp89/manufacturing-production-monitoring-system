@@ -88,3 +88,18 @@ describe("design token contrast (measured from globals.css)", () => {
     expect(hex("background")).toBe("#f8fafc");
   });
 });
+
+describe("chart colour constants mirror the tokens", () => {
+  it("matches globals.css", async () => {
+    const { chartColors } = await import("@/lib/tokens");
+    expect(chartColors.actual).toBe(hex("primary"));
+    expect(chartColors.planned).toBe(hex("border-strong"));
+    expect(chartColors.plannedStroke).toBe(hex("border-input"));
+    expect(chartColors.grid).toBe(hex("border"));
+    expect(chartColors.text).toBe(hex("on-surface-secondary"));
+    expect(chartColors.strongText).toBe(hex("on-surface"));
+    // Planned bar outline and actual bar both reach 3:1 against the card surface.
+    expect(contrast(chartColors.plannedStroke, hex("surface"))).toBeGreaterThanOrEqual(3);
+    expect(contrast(chartColors.actual, hex("surface"))).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -5,6 +5,8 @@ import { Icon, type IconName } from "./Icon";
 
 interface KpiCardProps {
   label: string;
+  /** Shorter label for phones (<768px), as in the approved mobile frames. */
+  shortLabel?: string;
   /** Pre-formatted display value (formatting happens in shared utils, never here). */
   value: string;
   /** Inline qualifier after the value, e.g. "(66.67% avail.)". */
@@ -21,7 +23,7 @@ interface KpiCardProps {
  * One KPI as a <dt>/<dd> pair. Render inside <KpiGrid> (a <dl>) so screen readers
  * announce each label with its value.
  */
-export function KpiCard({ label, value, valueSuffix, context, icon, tone = "default", className }: KpiCardProps) {
+export function KpiCard({ label, shortLabel, value, valueSuffix, context, icon, tone = "default", className }: KpiCardProps) {
   const t = tone === "default" || tone === "neutral" ? null : toneClasses[tone];
   return (
     <div
@@ -31,14 +33,25 @@ export function KpiCard({ label, value, valueSuffix, context, icon, tone = "defa
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <dt className="text-label text-on-surface-secondary">{label}</dt>
+      {/* dt and dd must be direct children of the group <div> inside the <dl>; the decorative
+          icon therefore sits inside the <dt>. */}
+      <dt className="flex items-start justify-between gap-3 text-label text-on-surface-secondary">
+        <span className="min-w-0">
+          {shortLabel ? (
+            <>
+              <span className="md:hidden">{shortLabel}</span>
+              <span className="hidden md:inline">{label}</span>
+            </>
+          ) : (
+            label
+          )}
+        </span>
         {icon ? (
           <span className={cx("inline-flex size-8 shrink-0 items-center justify-center rounded-btn", t ? cx(t.bg, t.text) : "bg-surface-subtle text-on-surface-secondary")}>
             <Icon name={icon} size={18} />
           </span>
         ) : null}
-      </div>
+      </dt>
       <dd className="flex min-w-0 flex-col gap-1">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span className={cx("tabular text-kpi break-words", t ? t.text : "text-on-surface")}>{value}</span>

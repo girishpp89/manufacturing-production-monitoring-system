@@ -10,6 +10,16 @@ export const routes = {
   alerts: "/alerts",
 } as const;
 
+/** Query parameters shared across modules (drawers and list presets live in the URL). */
+export const QUERY = {
+  /** Machine inspection drawer: ?machine=M04 (any page with the floor schematic or machine list). */
+  machine: "machine",
+  /** Alert detail drawer on /alerts: ?alert=AL-001 (Phase 8). */
+  alert: "alert",
+  /** Work-order list preset: ?view=exceptions → overdue + delayed (Phase 7). */
+  view: "view",
+} as const;
+
 export interface NavItem {
   href: string;
   /** Full label: used in the sidebar, bottom navigation and as the accessible name. */

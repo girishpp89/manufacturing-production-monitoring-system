@@ -8,8 +8,9 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 1. Scaffold and foundation | ✅ Complete (approved; commit `ffc863e`) |
 | 2. Design tokens and reusable UI | ✅ Complete (approved; commit `2a3e3aa`) |
 | 3. Responsive app shell and navigation | ✅ Complete (approved; commit `9ee6859`) |
-| 4. Data, state and KPI engine | ✅ Complete (approved) |
-| 5–12 | Not started |
+| 4. Data, state and KPI engine | ✅ Complete (approved; commit `25aa029`) |
+| 5. Production dashboard | ✅ Complete (approved 23 Dec 2026) |
+| 6–12 | Not started |
 
 ---
 
@@ -333,6 +334,89 @@ Status: complete and approved (23 Dec 2026), including the four decisions (12-ho
 - Screens don't use the engine yet; the dashboard, machines, work orders and alerts are built in Phases 5–8.
 - The loading and error preview mechanisms for Phase 9 are not built yet.
 
-### Next: Phase 5 (production dashboard)
+## Phase 5 — Production dashboard
 
-- KPI cards, recent orders, priority alerts, the original floor SVG, the trend chart (Recharts, with a table alternative) and the plant overview, all from the Phase 4 selectors and responsive at every width.
+Status: complete, approved 23 Dec 2026.
+
+### What was built (`/`)
+
+- **Operational snapshot (8 KPI cards)**, exceptions first, all from `computeKpis`:
+  - Shortfall (or "units over" when above target)
+  - Overdue (IDs plus a Review link)
+  - Availability (with a link that opens the first faulted machine's drawer)
+  - Rejection (per-plant split)
+  - Planned, Actual (including rejects), Achievement, Active (Running · Delayed)
+
+  The phone labels match the mobile frame ("Shortfall", "Rejection Rate"…). The context chip is hidden on phones because the header already shows the context.
+- **Recent Work Orders**: the top 4 by urgency (WO-102, WO-106, WO-101, WO-103 by default).
+  - From 768px: a table. Priority, line and due time sit under the product name, so no column is cut off.
+  - Below 768px: cards with a progress bar.
+  - Delayed rows are tinted red and overdue rows amber.
+  - Each row has View Details, and the section has View All Orders. Both keep the filters.
+- **Priority Alerts**: unacknowledged alerts in scope, most severe and then oldest first; up to 3 are shown, with a "N unacknowledged" chip.
+  - Critical alerts have **Acknowledge**, which opens a confirmation dialog stating it does not resolve the M04 fault or WO-102.
+  - Confirming updates the dashboard, nav and bell counts (3 → 2), shows a toast and saves the change. M04 stays Fault.
+  - The other alerts have View (`/alerts?alert=AL-00x`).
+- **Production Floor Machine Status**: an original SVG schematic.
+  - One panel per plant, the plant with faults first (Plant B), grouped by line.
+  - Each node shows the machine ID, name, related order and condition notes from the JSON, a status icon disc and a status label chip.
+  - Idle nodes have a dashed border and no-data nodes a dotted one, so status never relies on colour alone.
+  - Nodes are keyboard buttons (Enter/Space) with full accessible names and a visible 2px focus/selection ring.
+  - Each panel's layout is computed from its measured width (`utils/floor-layout.ts`): 2 columns from 440px, 1 below. Text stays 11–14px at every width instead of shrinking with the viewBox.
+  - Panels sit side by side from 1280px and stacked below. A legend gives the count for each status.
+- **Machine inspection drawer** (`components/machines/MachineInspectionDrawer.tsx`, reused in Phase 6), opened through `?machine=M04`:
+  - Contents: status, condition notes, last updated, the snapshot shift, the related work order (status/overdue, link), alerts for that machine on the date (link), and a "monitoring only" note. There are no machine controls.
+  - A machine outside the plant filter is labelled, not filter-switched. An unknown ID shows "Machine not found".
+  - Opening adds a history entry, so Back closes it. Escape or Close returns focus to the node. A shared link opens it directly.
+- **Trend**: Recharts grouped columns (planned grey with a 3:1 outline, actual teal).
+  - Values printed on the bars, a tooltip, and the selected date marked "(Today)"/"(Selected)" on a second line.
+  - Has a screen-reader summary and a **Show data table** toggle. No animation.
+- **Plant-Wise Overview**: planned, completed and rejected per plant, with achievement and a progress bar. Respects the scope.
+- Everything is derived in one memoised pass per filter or data change, so all panels update together. The static shell shows a sized skeleton until the URL is read.
+
+### Fixes to earlier components
+
+- `KpiCard`: the `<dt>` was nested in an extra `<div>`, making the `<dl>` invalid; the icon now sits inside the `<dt>`. Added a `shortLabel` prop.
+- `Dialog`: the focused title no longer shows a focus ring (it is focused programmatically for screen readers and is not interactive).
+- Screen-reader-only name suffixes ("View Details for WO-102") had their space inside the hidden span, so names came out as "AcknowledgeAL-001". The space is now outside the span.
+
+### Differences from Figma
+
+- Times use 12-hour plant time and the JSON values (AL-001 11:45 AM, AL-004 5:15 PM), not the mock-up times.
+- The alert chip says "3 unacknowledged" (Figma: "3 Active"), so the unacknowledged count isn't confused with the fault count.
+- The node subtitle shows JSON condition notes, not the mock-up's "Pressure Fault"/"Nominal".
+- The desktop orders table puts priority under the product name instead of in its own column. The Figma table cuts off the Action column at this width.
+- The subtitle says "Operational snapshot" without "Live" (the data is not live).
+- The planned bar has a thin outline so it reaches 3:1 non-text contrast.
+
+### Links to screens that are still placeholders
+
+- View Details / View All Orders / the overdue Review link (`/work-orders?view=exceptions`) go to the Phase 7 work-order screens.
+- The alert View links (`/alerts?alert=…`) go to the Phase 8 Alerts page.
+- These routes exist but still show the "Route shell only" note until those phases.
+
+### Files
+
+- New: `src/components/dashboard/{DashboardView,DashboardKpis,RecentWorkOrders,PriorityAlerts,MachineFloor,TrendChart,PlantOverview,DashboardSkeleton}.tsx`, `src/components/machines/MachineInspectionDrawer.tsx`, `src/components/alerts/AcknowledgeAlertDialog.tsx`, `src/hooks/{useQueryParamDrawer,useElementWidth}.ts`, `src/utils/floor-layout.ts`, `src/lib/tokens.ts`, `tests/unit/dashboard.test.tsx`, `tests/e2e/dashboard.spec.ts`.
+- Changed: `src/app/page.tsx`, `src/components/ui/{KpiCard,Dialog}.tsx`, `src/lib/{routes,filters}.ts` (`QUERY` params; extra params on filter links), `tests/setup.ts` (ResizeObserver stand-in), `tests/unit/tokens.test.ts` (chart colours match tokens).
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 153/153 passed (8 files) |
+| `npm run build` | Pass |
+| `npm run test:e2e` | 68 passed, 22 skipped by design. New dashboard flows in all 3 projects: baseline values; Plant A/B, Shift B, earlier date and Reset; keyboard M04 → drawer → Escape restores focus, Back closes; deep link and unknown machine; AL-001 cancel / confirm 3 → 2, M04 still Fault, persists on reload; 320px overflow and node width. |
+| Visual QA (production build) | 1920/1440/1280/1024/768/390/320: no horizontal overflow, no target under 24px (every button/link ≥40px), 0 console errors or warnings. Drawer and acknowledgement dialog checked at 1440 and 390. Fixed during QA: the context chip overflowed on phones, table labels wrapped, chart date labels collided at 320. |
+| Source inputs | 13/13 unchanged |
+
+### Known limits
+
+- Floor node text is truncated with "…" when long; the full text is in the accessible name and in the drawer.
+- The trend has 3 dates (all the dataset has). Recharts still renders through the client bundle; lazy-loading it can be measured in Phase 11.
+- In full-page screenshots the fixed bottom nav appears over content; when scrolling in a real browser, the page keeps 64px of bottom padding so nothing is covered.
+
+### Next: Phase 6 (machine overview and inspection)
+
+- Machines page: summary, search, line/status filters, exception-first cards, reusing the drawer; cross-shift context and return state.

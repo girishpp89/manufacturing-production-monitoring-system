@@ -2,7 +2,7 @@
 
 A responsive frontend for production supervisors. It covers plant KPIs, machine status, work orders and alerts, built on **fictional local data**, with no backend.
 
-> **Status:** Phase 4 (validated data, KPI engine, local state and persistence) is complete. Screen content is still a placeholder; each screen is built in a later phase. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
+> **Status:** Phase 5: the production dashboard (`/`) is complete, including the machine inspection drawer and alert acknowledgement. Machines, Work Orders and Alerts still show placeholder content until Phases 6–8. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
 
 ## Prerequisites
 
