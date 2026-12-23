@@ -6,8 +6,9 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | --- | --- |
 | 0. Audit and plan | ✅ Complete (approved 23 Dec 2026) |
 | 1. Scaffold and foundation | ✅ Complete (approved; commit `ffc863e`) |
-| 2. Design tokens and reusable UI | ✅ Complete, awaiting approval |
-| 3–12 | Not started |
+| 2. Design tokens and reusable UI | ✅ Complete (approved; commit `2a3e3aa`) |
+| 3. Responsive app shell and navigation | ✅ Complete (approved) |
+| 4–12 | Not started |
 
 ---
 
@@ -198,10 +199,67 @@ The owner approved the plan without answering these items individually. They're 
 - Components aren't wired to real data yet (Phase 4 and later).
 - `TemporaryNav` and `RouteShell` remain until Phase 3 and later.
 - Pagination renders every page number. That's fine for this dataset (at most 2 pages); a large dataset would need ellipsis truncation.
-- Phase 2 isn't committed yet; that waits for the owner.
 
-### Next: Phase 3 (responsive app shell and navigation)
+## Phase 3 — Responsive app shell and navigation
 
-- Sidebar (≥1280), 72px rail (768–1279) and 64px bottom nav (<768), with `aria-current` and alert badges.
-- App header with global Plant / Shift / Date / Reset controls (inline on desktop and tablet, Filters sheet on mobile) and a notification indicator.
-- Safe-area handling; check the shell at 1440 / 1024 / 768 / 390 / 320.
+Status: complete and approved (23 Dec 2026).
+
+### What was done
+
+- **One navigation landmark** (`PrimaryNav`, `<nav aria-label="Primary">`), restyled by CSS: a fixed 64px bottom bar below 768px (full labels, safe-area padding), a 72px rail from 768 to 1279px (short labels "Dash" and "Orders", as in the tablet frame), and a 240px sidebar from 1280px (brand, full labels, "Shift Supervisor" footer). The active link has `aria-current="page"`. Each link's accessible name is its full label, so it stays the same at every width.
+- **Alert count** on the Alerts nav item and the header bell. It is the number of unacknowledged alerts in the current Plant / Shift / Date scope, computed from the seed by `countUnacknowledgedAlerts` (`src/utils/alerts.ts`). Default 3; Plant A 1, Plant B 2, Shift A 2, Shift B 1, 20/21 Dec 0, which matches the CLAUDE.md baseline. Phase 4 will feed it from the shared store, so acknowledgements update it.
+- **PageHeader**, one component for every page:
+  - ≥1280px: title and subtitle on the left; Plant, Shift, Date, Reset Filters and the bell on the right. The filters wrap below the title when the title and subtitle are too long to fit.
+  - 768–1279px: the filters wrap under the title, and the bell stays at the top right.
+  - Below 768px: brand tile, short title ("Dashboard", "Work Orders"…), a context line ("All Plants · All Shifts · 22 Dec"), a Filters button and the bell. Below 360px the Filters button shows only its icon, and its accessible name stays "Filters".
+  - Detail pages pass `back` and `showFilters={false}`. The back link keeps the global filters in its URL.
+- **Global filters in the URL** (`?plant=PA&shift=S1&date=2026-12-21`; default values are left out). Parsing, serialising and labels live in `src/lib/filters.ts`, and the `useGlobalFilters` hook is in `src/hooks/`.
+  - The date filter offers only the dates the seed has (20–22 Dec).
+  - A filter change uses `router.replace`, so it does not add a history entry. Back returns to the previous page with the filters it had.
+  - Nav links and the bell carry the filters, so the context is kept between modules. Module-local params (e.g. a future `q`) are preserved on filter changes but not carried to other modules.
+  - Invalid values in a shared link are ignored, and the header shows a notice naming them.
+- **Mobile Filters sheet** (the shared Dialog, as a bottom sheet). Choices are staged in a draft; Apply commits them, and ×/Escape discards them and returns focus to the Filters button. Reset in the sheet resets the draft only. When filters differ from the default, the button shows how many.
+- Reset Filters is disabled when the filters are already at the defaults; its `title` explains why.
+- Replaced `TemporaryNav`. `RouteShell` now renders the real `PageHeader` plus `PageBody`, with the honest "Route shell only" note. Loading, error and not-found pages use the same gutters.
+
+### Decisions and differences from Figma
+
+- Filter state lives in the URL, not in React context. Deep links, reloads and back/forward keep the context, and there is no hydration mismatch. The static shell renders the header and nav with disabled filter controls and plain links until the URL is read in the browser (Suspense, as Cache Components requires).
+- On mobile, the h1 shows the short title. The full title is in the HTML but hidden below 768px, so there is still exactly one h1.
+- The shift select shows "Shift A" / "Shift B". The mobile sheet adds the hours ("Shift A (06:00–14:00)").
+- At 1280px, the filters wrap under long titles such as "Alerts & Exceptions". The Figma desktop frame is 1440 wide, where they fit inline.
+- The supervisor block in the nav is static text (no sign-in exists). On the rail it is an icon with screen-reader text.
+- The mobile bottom nav draws its top divider with an inset shadow, so the bar is exactly 64px.
+
+### Files
+
+- New: `src/components/layout/{PrimaryNav,PageHeader,PageBody,GlobalFilters,BrandMark}.tsx`, `src/hooks/useGlobalFilters.ts`, `src/lib/filters.ts`, `src/utils/{alerts,format}.ts`, `tests/unit/shell.test.tsx`, `tests/e2e/shell.spec.ts`.
+- Changed: `src/app/layout.tsx` (nav + main offsets), all route pages (short titles; the detail page uses `back`), `loading/error/not-found.tsx` (gutters), `src/components/layout/RouteShell.tsx`, `src/lib/seed.ts` (typed plants, shifts, dates and alert scope fields), `tests/e2e/foundation.spec.ts` (short title on mobile, accessible-name check).
+- Removed: `src/components/layout/TemporaryNav.tsx`.
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Pass (0 problems) |
+| `npm run typecheck` | Pass |
+| `npm test` | 82/82 passed (5 files; 20 new shell/filter tests) |
+| `npm run build` | Pass (25 static pages; `/work-orders/[id]` partial prerender for unknown IDs) |
+| `npm run test:e2e` | 45 passed, 21 skipped by design. The 9 breakpoint checks run only in desktop-1440, since they set their own viewport. The mobile-sheet test runs only on mobile, and the inline-bar test only on desktop and tablet. |
+| Breakpoint e2e | Bottom bar at 320/390/767; rail at 768/1024/1279; sidebar at 1280/1440/1920. Nav sizes 64/72/240px, main content offset correct, no horizontal overflow. |
+| Visual QA (production build, Playwright screenshots) | Checked at 1920/1440/1280/1024/768/390/320: overflow 0, 0 console errors, every interactive target ≥40px, mobile sheet at 390/320. Fixed during QA: rail label "Machines" truncated, Reset wrapping on tablet, date select clipped, mobile context line overlapping the Filters button, sheet footer at 320px. |
+| Keyboard | Tab order at 1440: skip link → nav (4) → Plant → Shift → Date → bell (Reset is skipped while disabled). At 390: skip link → nav → Filters → bell. The sheet closes on Escape and focus returns to Filters. |
+| Source inputs | 13/13 SHA-256 unchanged |
+
+### Known limits
+
+- The alert count reads the seed's acknowledgement flags until Phase 4 adds the store.
+- Before hydration the filter controls are briefly disabled (static shell). There is no layout shift, because the fallback uses the same markup.
+- The header is not sticky. The approved frames don't show a sticky header, and the bottom nav is the persistent element on mobile.
+- Landscape phone safe areas: only the top and bottom insets are handled. Left/right notch insets are not padded.
+- The 200% zoom/reflow check is deferred to Phase 9/10.
+
+### Next: Phase 4 (data, state and KPI engine)
+
+- Typed, validated seed loader; selectors for KPIs, the latest snapshot per machine, overdue, trend and scoped alerts; reducer with persisted overrides (localStorage, versioned); transition rules.
+- Unit tests against every `expectedKpis` entry and the edge cases in CLAUDE.md §14. The alert count in the shell switches to store state.

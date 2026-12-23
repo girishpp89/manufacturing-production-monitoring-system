@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/feedback/Toast";
-import { TemporaryNav } from "@/components/layout/TemporaryNav";
+import { PrimaryNav } from "@/components/layout/PrimaryNav";
 import "./globals.css";
 
 // next/font downloads these at build time and serves them from this app,
@@ -46,9 +46,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to main content
         </a>
         <ToastProvider>
-          {/* Phase 1 placeholder navigation; replaced by the responsive shell in Phase 3. */}
-          <TemporaryNav />
-          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 focus:outline-none">
+          <PrimaryNav />
+          {/* Offset for the fixed navigation: bottom bar (<768px), rail (768–1279px), sidebar (≥1280px). */}
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="min-h-dvh min-w-0 pb-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] focus:outline-none md:pb-0 md:pl-rail xl:pl-sidebar"
+          >
             {children}
           </main>
         </ToastProvider>

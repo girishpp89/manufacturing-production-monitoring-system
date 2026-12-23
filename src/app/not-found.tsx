@@ -5,7 +5,7 @@ import { routes } from "@/lib/routes";
 // Shown for unknown routes and for record IDs that do not exist in the demo dataset.
 export default function NotFound() {
   return (
-    <section aria-labelledby="not-found-title" className="flex flex-col gap-4">
+    <section aria-labelledby="not-found-title" className="mx-auto flex w-full max-w-[100rem] flex-col gap-4 px-4 py-6 md:px-6 xl:px-8 xl:py-8">
       <h1 id="not-found-title" className="text-page-title">
         Page or record not found
       </h1>

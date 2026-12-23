@@ -1,26 +1,27 @@
-// Phase 1 route shell: real page heading and an honest status note.
-// Each screen replaces its shell with the implemented UI in the phase named.
+// Route shell for screens not built yet: the real page header (title, global filters,
+// alert bell) plus an honest status note. Each screen replaces it in the phase named.
+import type { ReactNode } from "react";
+import { PageBody } from "./PageBody";
+import { PageHeader, type PageHeaderProps } from "./PageHeader";
 
-interface RouteShellProps {
-  title: string;
-  description: string;
+interface RouteShellProps extends PageHeaderProps {
   plannedPhase: number;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 
-export function RouteShell({ title, description, plannedPhase, children }: RouteShellProps) {
+export function RouteShell({ plannedPhase, children, ...header }: RouteShellProps) {
   return (
-    <section aria-labelledby="page-title" className="flex flex-col gap-4">
-      <header>
-        <h1 id="page-title" className="text-page-title">
-          {title}
-        </h1>
-        <p className="text-body text-on-surface-secondary">{description}</p>
-      </header>
-      {children}
-      <p role="note" className="rounded-btn border border-dashed border-border-input bg-surface p-4 text-body text-on-surface-secondary">
-        Route shell only. This screen is implemented in Phase {plannedPhase}.
-      </p>
-    </section>
+    <>
+      <PageHeader {...header} />
+      <PageBody>
+        {children}
+        <p
+          role="note"
+          className="rounded-btn border border-dashed border-border-input bg-surface p-4 text-body text-on-surface-secondary"
+        >
+          Route shell only. This screen&apos;s content is implemented in Phase {plannedPhase}.
+        </p>
+      </PageBody>
+    </>
   );
 }

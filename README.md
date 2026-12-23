@@ -2,7 +2,7 @@
 
 A responsive frontend for production supervisors. It covers plant KPIs, machine status, work orders and alerts, built on **fictional local data**, with no backend.
 
-> **Status:** Phase 2 (design tokens and reusable components) is complete. The routes are still shells; each screen is built in a later phase. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
+> **Status:** Phase 3 (responsive app shell, navigation and URL-backed global filters) is complete. The screen content is still a placeholder; each screen is built in a later phase. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
 
 ## Prerequisites
 
@@ -45,8 +45,10 @@ Icons are 38 [Material Symbols](https://github.com/google/material-design-icons)
 data/        unchanged source JSON (read-only seed)
 docs/        brief, PRD, research PDFs, DESIGN.md (unchanged inputs)
 src/app/     routes: /, /machines, /work-orders, /work-orders/[id], /alerts, plus loading/error/not-found
-src/components/  UI components (layout/ holds the Phase 1 temporary navigation and route shell)
-src/lib/     routes.ts (paths and nav labels), seed.ts (Phase 1 seed access)
+src/components/  ui/ primitives, feedback/ states and toast, layout/ navigation, page header, filters
+src/hooks/   useGlobalFilters (URL-backed Plant / Shift / Date)
+src/lib/     routes.ts, filters.ts (global filter contract), seed.ts, status.ts
+src/utils/   alerts.ts (alert scope and count), format.ts (dates)
 tests/unit/  Vitest
 tests/e2e/   Playwright (desktop 1440, tablet 768, mobile 390, plus a 320px check)
 ```

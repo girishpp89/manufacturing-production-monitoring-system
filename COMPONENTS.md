@@ -66,3 +66,13 @@ Every state is shown with **text and an icon**, never colour alone.
 | `ErrorState` | Recoverable failure (`role="alert"`). **Retry** must re-run the operation. Has a `compact` variant for use inside dialogs |
 | `ValidationMessage` | Inline field error. Normally rendered by `FormField` |
 | `ToastProvider` / `useToast()` | Supplementary success / error / info feedback. Announced through a persistent polite live region. Can be dismissed. Auto-hides after 6s, paused while hovered or focused. Sits above the mobile bottom nav |
+
+## Layout (Phase 3)
+
+| Component | Props / use | Notes |
+| --- | --- | --- |
+| `PrimaryNav` | none; rendered once in the root layout | One `<nav aria-label="Primary">`: a bottom bar below 768px, a 72px rail at 768–1279px, a 240px sidebar from 1280px. Has `aria-current`, links that keep the global filters, and an alert count (the full label is the accessible name). |
+| `PageHeader` | `title`, `shortTitle?` (shown below 768px), `description?`, `showFilters?` (default true), `back?: {href, label}`, `actions?` | Holds the page's single h1, the global filters (inline from 768px, a Filters sheet below), and the alert bell. |
+| `PageBody` | `children`, `className?` | Content container with the same max width and gutters as the header. |
+| `GlobalFilterBar` / `MobileFilterSheet` | used by `PageHeader` | Native selects with screen-reader-only labels. The sheet stages a draft: Apply commits, close discards. |
+| `useGlobalFilters()` | returns `{ filters, invalid, setFilters, resetFilters }` | Reads and writes `?plant=&shift=&date=` with `router.replace`. Must be called inside `<Suspense>`. |
