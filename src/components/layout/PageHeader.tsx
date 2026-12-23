@@ -22,7 +22,7 @@ import { FilterDrawer, InvalidFilterNotice } from "./GlobalFilters";
  * same height as the sidebar/rail brand block beside it (it grows only for a back link):
  *   ≥1024px  title + subtitle left; filter context, Filters and bell right
  *   768px+   same, with the filter context on its own line under the row
- *   <768px   brand tile (≥360px), short title, icon-only Filters, account button (identity +
+ *   <768px   brand tile (≥390px), short title, Help (≥360px), icon-only Filters, account button (identity +
  *            Log out), bell; filter context line under the row
  * Detail pages pass `back` and `showFilters={false}`.
  */
@@ -73,7 +73,12 @@ function AlertBell({ filters }: { filters: GlobalFilters | null }) {
   );
 }
 
-/** Replays the guided tour (on the Dashboard, keeping the global filters). Hidden without the tour provider. */
+/**
+ * Replays the guided tour (on the Dashboard, keeping the global filters). Hidden without the
+ * tour provider, and below 360px: with Filters, account and bell there, a fourth button left
+ * the title too narrow ("Dashbo/ard" at 320px). The tour's Help step then shows a centred card.
+ * For the same reason the phone brand tile shows only from 390px.
+ */
 function HelpButton({ filters }: { filters: GlobalFilters | null }) {
   const tour = useTour();
   if (!tour) return null;
@@ -82,6 +87,7 @@ function HelpButton({ filters }: { filters: GlobalFilters | null }) {
       icon="help"
       label="Help: take the tour"
       data-tour="help"
+      className="max-[360px]:hidden"
       disabled={filters === null}
       onClick={() => tour.start(hrefWithGlobalFilters(routes.dashboard, filters ?? DEFAULT_FILTERS))}
     />
@@ -127,7 +133,7 @@ function PageHeaderView({ title, shortTitle, description, showFilters = true, ba
         className={`mx-auto flex w-full max-w-[100rem] items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:min-h-20 md:items-center md:gap-4 md:px-6 md:py-3 xl:px-8 ${showFilters ? "pb-1" : "pb-3"}`}
       >
         {/* Detail pages lead with the back link instead of the brand tile on mobile. */}
-        {back ? null : <BrandMark className="max-md:size-9 max-[359px]:hidden md:hidden" />}
+        {back ? null : <BrandMark className="max-md:size-9 max-[390px]:hidden md:hidden" />}
 
         <div className="flex min-w-0 flex-1 items-center">
           <div className="min-w-0">

@@ -941,3 +941,11 @@ Owner question: how does a supervisor using the console for the first time know 
 | Screenshots | All recaptured with the flag set, plus `onboarding-welcome-desktop-1440`, `onboarding-step-desktop-1440` and `onboarding-step-mobile-390` (46 in total). Overflow 0; the only error is the intended 404 on WO-999. |
 | Source inputs | 13/13 SHA-256 unchanged |
 
+### Follow-up: phone header at narrow widths (24 Dec 2026)
+
+Found while checking the README against the screenshots: at 320px, the Help button added for the tour left too little room, and the header title broke mid-word ("Dashbo / ard"). The overflow tests didn't catch it because nothing spilled sideways.
+
+- Help is hidden below 360px. There the tour's Help step falls back to a centred card, and the first-run welcome still appears.
+- The phone brand tile (logo only; the bottom navigation is always visible) now shows from 390px instead of 360px. With the brand tile and all four buttons, the title needs 390px.
+- Measured with a Playwright scan at every width from 320 to 420px on Dashboard, Machines, Work Orders, Alerts and WO-102: no title breaks inside a word, and no horizontal overflow.
+
