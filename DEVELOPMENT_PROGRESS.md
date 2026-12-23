@@ -15,7 +15,8 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 8. Alerts and exception handling | ✅ Complete (approved 23 Dec 2026) |
 | 9. System states and accessibility | ✅ Complete (approved 23 Dec 2026) |
 | 10. Responsive refinement and Figma fidelity | ✅ Complete (approved 23 Dec 2026) |
-| 11–12 | Not started |
+| 11. Testing, performance and release candidate | ✅ Complete, awaiting approval |
+| 12. Final evidence and submission | Not started |
 
 ---
 
@@ -729,3 +730,65 @@ On this machine, running the browser suite with the default worker count sometim
 ### Next: Phase 11 (testing, performance and release-candidate build)
 
 - Clean production build, full test run, console/network/asset audit, layout-shift check, final screenshot candidates.
+
+---
+
+## Phase 11 — Testing, performance and release-candidate build
+
+### Fixes made in this phase
+
+| Issue found | Fix |
+| --- | --- |
+| Layout shift (CLS 0.135) on a throttled phone at 390px: before Inter loads, the fallback font is wider, so the header context line ("All Plants · All Shifts · 22 Dec") wrapped to two lines and then jumped back to one. | The line is truncated at 390px and up (`min-[390px]:truncate` in `PageHeader`); below 390px it still wraps, as recorded in Phase 10. CLS is now 0.000 on every route, width and profile measured. |
+| The dashboard waited for Recharts (~121 KB gzip, the largest dependency) before rendering, although the trend chart is below the fold at every width. | `TrendChart` is loaded with `next/dynamic` as its own chunk, with a labelled skeleton of the same size (no layout shift). JS needed to render the dashboard: 332 → 214 KB gzip. |
+| The first dashboard unit test sometimes passed the 5 s timeout after that change, because jsdom imported the chart chunk lazily. | `tests/unit/dashboard.test.tsx` preloads the chart module in `beforeAll`; 4 full runs in a row passed (200/200). |
+
+### Performance (production build, `next start`, single local runs, Chromium via Playwright)
+
+These are single measurements on one machine against localhost, so treat them as indicative, not as benchmarks. "Throttled" = 4× CPU slowdown + slow-4G network emulation.
+
+| Measure | Result |
+| --- | --- |
+| JS needed to render (gzip, chunks referenced by the HTML) | `/` 214 KB · `/machines` 206 KB · `/work-orders` 206 KB · `/work-orders/WO-102` 208 KB · `/alerts` 207 KB |
+| CSS / fonts | 9 KB CSS; 69 KB self-hosted Inter + JetBrains Mono |
+| CLS | 0.000 for all 5 routes × 1440/390 × unthrottled/throttled |
+| First Contentful Paint | ~60–110 ms unthrottled; ~850–950 ms throttled |
+| Largest Contentful Paint (throttled) | ~2.5–2.7 s; dashboard improved from 3.2 s (1440) / 3.4 s (390) to 2.7 s |
+| Network | Only `localhost` contacted; 0 failed requests; 0 console messages on any of the 20 loads |
+| After load | Next.js `<Link>` prefetches the other routes' chunks, so total JS transferred is ~340 KB per visit; this is intentional (instant navigation) |
+
+### Release-candidate checks (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| Clean build (`.next` deleted, `npm run build`) | Pass, no warnings; 25 static pages; `/work-orders/[id]` partial prerender with 16 paths |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 200/200 passed |
+| `npm run test:e2e` (3 workers) | 218 passed, 34 skipped by design, 0 failed |
+| Fresh clone (`git clone` of `1b2a0c3` + this phase's diff, `npm ci`, then lint, typecheck, unit, build, e2e) | `npm ci` OK (479 packages, ~1 min); all checks pass with the same counts as above |
+| Console audit of flows at 1440 and 390 (filters/reset, M04 from SVG → WO-102 → edit reason → save, back/forward, alert acknowledgement, AL-004 drawer, work-orders page 2, machine filters, reload) | 0 console errors or warnings, 0 page errors, 0 failed requests |
+| Screenshot candidates (dashboard, machines, work orders list/detail/dialog, alerts list/drawer/empty/acknowledgement at 1920/1440/1280/1024/768/390/320; 79 captures) | No page overflow, no clipped tables, no target under 24 px, 0 errors. Kept outside the repo; the final set goes into `screenshots/` in Phase 12. |
+| `npm audit` (all and `--omit=dev`) | 0 vulnerabilities |
+| Git hygiene | No secrets, tokens, credentials, personal email or build output tracked |
+| Source inputs | 13/13 unchanged (SHA-256) |
+
+### Install notes found by the clean clone
+
+- `npm ci` prints `EBADENGINE` warnings on Node 22.14: `hookified@3.3.1` and `hashery@3.0.6` ask for Node ≥ 22.18. Both are dev-only, pulled in by ESLint's cache (`eslint → file-entry-cache → flat-cache → cacheable`). Lint, build and the app all work on 22.14, so `engines` stays at ≥ 22.13; the README recommends 22.18+ for a warning-free install.
+- `npm ci` also prints an `ERESOLVE overriding peer dependency` warning: `eslint-config-next@16.5.3` bundles `eslint-plugin-import@2.32.0`, which declares ESLint ≤ 9 as a peer while the project uses ESLint 10. Lint runs cleanly; nothing to change until that plugin updates.
+- `npm ls` lists `@emnapi/runtime`, `@img/sharp-wasm32` and `tslib` as extraneous; they come from the lockfile's optional `sharp` entries and appear in a fresh clone too. Harmless.
+
+### Files
+
+- Changed: `src/components/layout/PageHeader.tsx` (truncate context line from 390px), `src/components/dashboard/DashboardView.tsx` (lazy `TrendChart` with skeleton), `tests/unit/dashboard.test.tsx` (preload), `README.md`, `DEVELOPMENT_PROGRESS.md`.
+
+### Known limits
+
+- Performance figures are single local runs, not field data or repeated lab medians.
+- The toast is hidden behind a modal drawer when a save fails while the drawer is open; the drawer has its own live region (recorded in Phase 9).
+- No reset-demo-data control (still awaiting your decision).
+- Figma connector still unavailable; Phase 12 should confirm the editable Figma and prototype links open for an evaluator (you check share permissions in a private window).
+
+### Next: Phase 12 (final evidence and submission)
+
+- Final screenshots into `screenshots/`, README design rationale, rendering/performance summary, test evidence, AI/tool disclosure, known limitations, and a source ZIP or repository checklist (no push/publish without your approval).

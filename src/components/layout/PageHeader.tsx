@@ -105,8 +105,10 @@ function PageHeaderView({ title, shortTitle, description, showFilters = true, ba
             </h1>
             {description ? <p className="hidden text-body text-on-surface-secondary md:block">{description}</p> : null}
             {showFilters ? (
-              <p className="text-caption text-on-surface-secondary md:hidden">
-                {/* Wrap only between segments, never inside "22 Dec". */}
+              <p className="text-caption text-on-surface-secondary min-[390px]:truncate md:hidden">
+                {/* Wrap only between segments, never inside "22 Dec". From 390px the line fits in
+                    Inter but not in the fallback font shown before Inter loads; never wrapping
+                    there avoids a 16px header jump (layout shift) when the font swaps in. */}
                 {context.split(" · ").map((part, index) => (
                   <Fragment key={part}>
                     {index > 0 ? " · " : ""}

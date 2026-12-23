@@ -1,7 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { AcknowledgeAlertDialog } from "@/components/alerts/AcknowledgeAlertDialog";
+import { LoadingState, Skeleton } from "@/components/feedback/states";
 import { Card, SectionHeader } from "@/components/ui/Card";
 import { MachineInspectionDrawer } from "@/components/machines/MachineInspectionDrawer";
 import { useAppData } from "@/context/AppDataProvider";
@@ -18,7 +20,20 @@ import { MachineFloor } from "./MachineFloor";
 import { PlantOverview } from "./PlantOverview";
 import { PriorityAlerts } from "./PriorityAlerts";
 import { RecentWorkOrders } from "./RecentWorkOrders";
-import { TrendChart } from "./TrendChart";
+
+// Recharts (~120 KB gzip, the largest dependency) is only needed for the trend chart, which
+// is below the fold at every width. Loading it as its own chunk lets the KPIs, alerts, orders
+// and floor schematic render without waiting for it (measured in Phase 11).
+const TrendChart = dynamic(() => import("./TrendChart").then((module) => module.TrendChart), {
+  loading: () => (
+    <Card className="flex flex-col gap-4">
+      <LoadingState label="Loading production trend…" className="flex flex-col gap-4">
+        <Skeleton className="h-7 w-72 max-w-full" />
+        <Skeleton className="h-80 rounded-card" />
+      </LoadingState>
+    </Card>
+  ),
+});
 
 /**
  * Production dashboard (exception-first). Every panel is derived in one render from the

@@ -2,11 +2,11 @@
 
 A responsive frontend for production supervisors. It covers plant KPIs, machine status, work orders and alerts, built on **fictional local data**, with no backend.
 
-> **Status:** Phase 10 (responsive refinement against the Figma frames) done; all four modules are complete: the dashboard (`/`), machines (`/machines`), work orders (`/work-orders`, `/work-orders/[id]`, with the status update and delay-reason flow) and alerts (`/alerts`, with details and acknowledgement). See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
+> **Status:** Phase 11 (testing, performance and release-candidate build) done; all four modules are complete: the dashboard (`/`), machines (`/machines`), work orders (`/work-orders`, `/work-orders/[id]`, with the status update and delay-reason flow) and alerts (`/alerts`, with details and acknowledgement). See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
 
 ## Prerequisites
 
-- Node.js **22.13 or later** (developed on 22.14.0)
+- Node.js **22.13 or later** (developed on 22.14.0). With Node below 22.18, `npm ci` prints `EBADENGINE` warnings for two ESLint cache dependencies (`hookified`, `hashery`); they're dev-only and lint still works, but Node 22.18+ installs without warnings.
 - npm 10 or later
 
 ## Setup and scripts
@@ -57,4 +57,11 @@ tests/unit/  Vitest
 tests/e2e/   Playwright (desktop 1440, tablet 768, mobile 390, plus a 320px check)
 ```
 
-The design rationale, component guide, screenshots and AI/tool disclosure are added in later phases.
+## Rendering and performance
+
+- Pages are server-rendered shells (header, skeleton) with client views inside `Suspense`; the data is local, so there are no API calls.
+- The trend chart (Recharts, the largest dependency) loads as a separate chunk behind a same-size skeleton, so the KPIs, alerts, orders and floor schematic don't wait for it.
+- Fonts are self-hosted with `next/font`; the phone header line is truncated so the font swap causes no layout shift.
+- Measured locally in Phase 11 (single runs, production build): CLS 0.000 on all routes, 206–214 KB gzip of JS to render a route, only localhost requests. Details in [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
+
+The design rationale, screenshots and AI/tool disclosure are added in Phase 12.

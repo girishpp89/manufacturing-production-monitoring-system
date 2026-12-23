@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardView } from "@/components/dashboard/DashboardView";
 import { ToastProvider } from "@/components/feedback/Toast";
 import { AppDataProvider } from "@/context/AppDataProvider";
@@ -87,6 +87,12 @@ describe("floor layout", () => {
 });
 
 describe("DashboardView", () => {
+  // The trend chart is a lazily loaded chunk (next/dynamic). Load Recharts once up front so
+  // its module transform doesn't count against the first test's time limit.
+  beforeAll(async () => {
+    await import("@/components/dashboard/TrendChart");
+  });
+
   it("shows the baseline KPIs from the calculation engine", async () => {
     renderDashboard();
     expect(kpi("Production Shortfall")).toContain("180");
