@@ -17,8 +17,8 @@ function NavLinks({ pathname }: { pathname: string | null }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                active ? "bg-primary text-white" : "text-on-background hover:bg-slate-100"
+              className={`inline-flex min-h-11 items-center rounded-btn px-3 text-label ${
+                active ? "bg-primary text-on-primary" : "text-on-surface hover:bg-surface-subtle"
               }`}
             >
               {item.label}
@@ -36,9 +36,9 @@ function ActiveNavLinks() {
 
 export function TemporaryNav() {
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-border bg-surface">
       <nav aria-label="Primary" className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-2">
-        <span className="text-base font-semibold">ProdMon OS</span>
+        <span className="text-card">ProdMon OS</span>
         {/* usePathname can suspend for work-order IDs not prerendered at build time. */}
         <Suspense fallback={<NavLinks pathname={null} />}>
           <ActiveNavLinks />

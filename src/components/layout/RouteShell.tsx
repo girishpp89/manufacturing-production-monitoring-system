@@ -10,15 +10,15 @@ interface RouteShellProps {
 
 export function RouteShell({ title, description, plannedPhase, children }: RouteShellProps) {
   return (
-    <section aria-labelledby="page-title" className="space-y-4">
+    <section aria-labelledby="page-title" className="flex flex-col gap-4">
       <header>
-        <h1 id="page-title" className="text-[28px] font-semibold leading-9 tracking-[-0.3px]">
+        <h1 id="page-title" className="text-page-title">
           {title}
         </h1>
-        <p className="text-sm text-slate-600">{description}</p>
+        <p className="text-body text-on-surface-secondary">{description}</p>
       </header>
       {children}
-      <p role="note" className="rounded-lg border border-dashed border-slate-400 bg-white p-4 text-sm text-slate-700">
+      <p role="note" className="rounded-btn border border-dashed border-border-input bg-surface p-4 text-body text-on-surface-secondary">
         Route shell only. This screen is implemented in Phase {plannedPhase}.
       </p>
     </section>

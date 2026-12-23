@@ -1,12 +1,16 @@
-// Route-level loading fallback: a stable, labelled skeleton (no spinner animation).
-// The shared Skeleton component replaces this markup in Phase 2.
+import { LoadingState, Skeleton } from "@/components/feedback/states";
+
+// Route-level loading fallback: stable, labelled skeleton sized like a page header + cards.
 export default function Loading() {
   return (
-    <div role="status" aria-live="polite" className="space-y-4">
-      <span className="sr-only">Loading page…</span>
-      <div aria-hidden="true" className="h-9 w-64 max-w-full rounded-lg bg-slate-200" />
-      <div aria-hidden="true" className="h-5 w-96 max-w-full rounded-lg bg-slate-200" />
-      <div aria-hidden="true" className="h-40 w-full rounded-xl bg-slate-200" />
-    </div>
+    <LoadingState label="Loading page…" className="flex flex-col gap-4">
+      <Skeleton className="h-9 w-64 max-w-full" />
+      <Skeleton className="h-5 w-96 max-w-full" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <Skeleton key={index} className="h-32 rounded-card" />
+        ))}
+      </div>
+    </LoadingState>
   );
 }

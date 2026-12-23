@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RouteShell } from "@/components/layout/RouteShell";
+import { ButtonLink } from "@/components/ui/Button";
 import { routes } from "@/lib/routes";
 import { isSeedWorkOrderId, seedWorkOrderIds } from "@/lib/seed";
 
@@ -23,12 +23,9 @@ export default async function WorkOrderDetailPage({ params }: PageProps<"/work-o
 
   return (
     <RouteShell title={id} description="Work order details and status updates" plannedPhase={7}>
-      <Link
-        href={routes.workOrders}
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
+      <ButtonLink href={routes.workOrders} icon="arrowBack" className="self-start">
         Back to Work Orders
-      </Link>
+      </ButtonLink>
     </RouteShell>
   );
 }

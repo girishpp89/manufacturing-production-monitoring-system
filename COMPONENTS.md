@@ -1,0 +1,68 @@
+# Component Guide — ProdMon OS
+
+The reusable UI library behind every screen. The tokens live in [`src/app/globals.css`](src/app/globals.css) (from `docs/DESIGN.md`), and status semantics live in [`src/lib/status.ts`](src/lib/status.ts). Screens compose these components; they never restyle them or hard-code colours.
+
+**Visual review:** run `npm run dev` and open `/dev/components`. This page is for development only: it isn't linked from navigation and returns 404 in production.
+
+## Tokens
+
+The Tailwind palette is reset, so only these semantic utilities exist.
+
+| Group | Utilities | Notes |
+| --- | --- | --- |
+| Brand | `bg-primary`, `hover:bg-primary-hover`, `text-on-primary`, `bg-primary-container`, `text-on-primary-container` | Teal #0F766E |
+| Surfaces | `bg-background`, `bg-surface`, `bg-surface-subtle`, `border-border`, `border-border-strong` | |
+| Text | `text-on-surface`, `text-on-surface-secondary`, `text-on-surface-muted` | Muted is for supplementary text on white or background only |
+| Inputs | `border-border-input` (#64748B) | **Added.** 3:1 boundary for form controls (WCAG 1.4.11) |
+| Status | `text-/bg-/border-` + `running`, `idle`, `warning`, `critical` (+ `-bg`, `-border`) | `idle` text changed #64748B → **#475569** (4.34:1 → 6.92:1 on idle-bg) |
+| Type | `text-kpi`, `text-page-title`, `text-section`, `text-card`, `text-body`, `text-label`, `text-caption`, `text-mono` (+ `font-mono`) | Size, line height, weight and tracking from DESIGN.md |
+| Shape | `rounded-card` 12px, `rounded-btn` 8px, `rounded-badge` 6px, `shadow-card`, `shadow-overlay` | |
+| Layout | `w-sidebar` 240, `w-rail` 72, `h-bottom-nav` 64, `w-drawer` 460 | |
+
+- **Focus:** every element gets the same 2px `primary` outline with a 2px offset, through a global `:focus-visible` rule.
+- **Motion:** none decorative. `prefers-reduced-motion` disables transitions.
+- **Contrast:** checked by `tests/unit/tokens.test.ts`, which reads `globals.css` directly.
+
+## Status semantics (`lib/status.ts`)
+
+Every state is shown with **text and an icon**, never colour alone.
+
+| Domain | Value → tone / icon |
+| --- | --- |
+| Machine | Running → running / play_circle · Idle → idle / pause_circle · Maintenance → warning / build · Fault → critical / error |
+| Order | Queued → idle / pending · Running → running / play_circle · Delayed → critical / error · Complete → complete (teal) / check_circle |
+| Overdue (derived flag, shown *alongside* the status) | warning / schedule |
+| Priority | Urgent → critical / priority_high · High → warning (text) · Normal → neutral (text) |
+| Severity | Critical → critical / error · High → warning / warning · Info → idle / info |
+| Acknowledgement | Unacknowledged → the severity's tone / notifications_active · Acknowledged → running / check_circle |
+
+## Primitives (`src/components/ui`)
+
+| Component | Key props | States and accessibility |
+| --- | --- | --- |
+| `Icon` | `name`, `size`, `label?` | Inline Material Symbols SVG. Decorative (`aria-hidden`) unless `label` is given |
+| `Button` | `variant` primary / secondary / destructive / ghost, `size` md (44px) / sm (40px), `icon`, `loading`, `loadingLabel` | Disabled is dimmed. Loading keeps focus and full contrast, sets `aria-busy` + `aria-disabled`, and ignores clicks |
+| `ButtonLink` | Same as Button, plus `href` | Navigation styled as a button. Never nest a button in a link |
+| `IconButton` | `icon`, `label` (required) | 44×44. The label is both the accessible name and the tooltip |
+| `FormField` | `label`, `labelHint`, `required`, `hint`, `error`, render-prop `children(field)` | Spreads `id`, `aria-describedby` (error + hint), `aria-invalid` and `aria-required` onto the control |
+| `TextInput`, `SearchInput`, `Select`, `Textarea` | Native props | 44px tall. A native `<select>` is used for keyboard and touch. A critical 2px border shows when `aria-invalid` |
+| `Badge` / `StatusBadge` | `tone`, `icon`, `emphasis` soft / solid / `kind` + `value` | StatusBadge always uses the central mapping |
+| `Card`, `SectionHeader` | `tone`, `emphasized`, `padding`, `as` / `title`, `description`, `level` 2 / 3, `action` | Use `emphasized` for the one most urgent card (e.g. the M04 fault) |
+| `KpiCard`, `KpiGrid` | `label`, `value` (pre-formatted), `valueSuffix`, `context`, `icon`, `tone` | `<dl>` / `<dt>` / `<dd>` semantics; tabular numerals; values wrap |
+| `ProgressBar` | `value`, `max`, `label`, `valueText`, `tone`, `size` | `role="progressbar"` with real `aria-valuenow`/`max` and a spoken value text |
+| `Table`, `THead`, `TBody`, `TR`, `TH`, `TD` | `caption` (required), `TR tone` | Captioned. Narrow widths use cards, not horizontal scroll |
+| `SortHeader` | `sortKey`, `activeKey`, `direction`, `onSort` | A real button inside the `<th>`, with `aria-sort` on the `<th>` |
+| `Pagination` | `page`, `pageSize`, `totalItems`, `itemLabel`, `onPageChange` | Range text announced politely. Prev/Next disabled at the ends. Current page marked with `aria-current` |
+| `Dialog` | `open`, `onClose`, `title`, `description`, `eyebrow`, `placement` center / side, `footer`, `initialFocusRef`, `returnFocusRef`, `closeOnBackdrop`, `dismissible` | Native `<dialog>.showModal()`: inert background, Escape closes. Focuses the title (or a chosen element), restores focus to the opener, locks page scroll. **Bottom sheet below 768px**; centred modal or 460px right drawer above |
+| `ConfirmationDialog` | `title`, `children` (summary), `confirmLabel`, `onConfirm` (may be async), `onCancel`, `tone` | Focuses Cancel first. Confirm runs at most once at a time. A failure keeps the dialog open with a Retry that re-runs the action. Footer buttons stack below 360px |
+
+## Feedback (`src/components/feedback`)
+
+| Component | Use |
+| --- | --- |
+| `Skeleton`, `LoadingState` | Static placeholders (no shimmer) inside a labelled `role="status"` |
+| `EmptyState` | A true empty: no records exist for the selected context |
+| `NoResults` | Records exist, but search or filters exclude them all. Includes a **Clear filters** action |
+| `ErrorState` | Recoverable failure (`role="alert"`). **Retry** must re-run the operation. Has a `compact` variant for use inside dialogs |
+| `ValidationMessage` | Inline field error. Normally rendered by `FormField` |
+| `ToastProvider` / `useToast()` | Supplementary success / error / info feedback. Announced through a persistent polite live region. Can be dismissed. Auto-hides after 6s, paused while hovered or focused. Sits above the mobile bottom nav |

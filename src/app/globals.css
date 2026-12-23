@@ -1,31 +1,130 @@
 @import "tailwindcss";
 
 /*
- * Phase 1 baseline only. The full semantic token layer from docs/DESIGN.md
- * (status colours, type scale, radii, spacing) is implemented in Phase 2.
+ * ProdMon OS design tokens: single source for colour, type, radius and elevation.
+ * Values come from docs/DESIGN.md ("ProdMon OS — Industrial SaaS"). Two pairings are
+ * adjusted after measured WCAG checks (see tests/unit/tokens.test.ts):
+ *   --color-idle          #64748B -> #475569  (idle text on idle-bg was 4.34:1, needs 4.5:1)
+ *   --color-border-input  new #64748B         (form-control boundary; #CBD5E1 is 1.48:1, needs 3:1)
+ * The palette is reset so screens can only use these semantic tokens.
  */
-:root {
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+
+  /* Brand / actions */
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #ccfbf1;
+  --color-on-primary-container: #134e4a;
+
+  /* Surfaces and text */
   --color-background: #f8fafc;
   --color-on-background: #0f172a;
-  --color-primary: #0f766e;
-}
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f1f5f9;
+  --color-on-surface: #0f172a;
+  --color-on-surface-secondary: #475569;
+  --color-on-surface-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-border-input: #64748b;
+  --color-scrim: rgb(15 23 42 / 0.45);
 
-@theme inline {
+  /* Status: running / complete-adjacent */
+  --color-running: #15803d;
+  --color-running-bg: #f0fdf4;
+  --color-running-border: #bbf7d0;
+  /* Status: idle / queued / info */
+  --color-idle: #475569;
+  --color-idle-bg: #f1f5f9;
+  --color-idle-border: #cbd5e1;
+  /* Status: maintenance / overdue / high */
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  /* Status: fault / critical / delayed / urgent */
+  --color-critical: #b91c1c;
+  --color-critical-bg: #fef2f2;
+  --color-critical-border: #fecaca;
+  --color-critical-hover: #991b1b; /* destructive button hover (darker critical) */
+
+  /* Typography (DESIGN.md type scale) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --color-background: var(--color-background);
-  --color-on-background: var(--color-on-background);
-  --color-primary: var(--color-primary);
+
+  --text-kpi: 2rem;
+  --text-kpi--line-height: 2.5rem;
+  --text-kpi--letter-spacing: -0.5px;
+  --text-kpi--font-weight: 700;
+  --text-page-title: 1.75rem;
+  --text-page-title--line-height: 2.25rem;
+  --text-page-title--letter-spacing: -0.3px;
+  --text-page-title--font-weight: 600;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.75rem;
+  --text-section--letter-spacing: -0.1px;
+  --text-section--font-weight: 600;
+  --text-card: 1rem;
+  --text-card--line-height: 1.5rem;
+  --text-card--font-weight: 600;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-body--font-weight: 400;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 500;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 400;
+  --text-mono: 0.75rem;
+  --text-mono--line-height: 1rem;
+  --text-mono--font-weight: 500;
+
+  /* Shape and elevation */
+  --radius-badge: 6px;
+  --radius-btn: 8px;
+  --radius-card: 12px;
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-overlay: 0 8px 24px -8px rgb(15 23 42 / 0.2);
+
+  /* Layout metrics used by the shell (Phase 3) and overlays */
+  --spacing-sidebar: 240px;
+  --spacing-rail: 72px;
+  --spacing-bottom-nav: 64px;
+  --spacing-drawer: 460px;
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* One consistent 2px focus indicator with offset for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Native <dialog> backdrop uses the token scrim. */
+  dialog::backdrop {
+    background-color: var(--color-scrim);
+  }
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-on-background);
-  font-family: var(--font-sans);
+@utility tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

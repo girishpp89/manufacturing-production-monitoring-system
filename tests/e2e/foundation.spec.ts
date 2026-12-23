@@ -46,6 +46,11 @@ test("unknown work-order ID shows the not-found state", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Page or record not found" })).toBeVisible();
 });
 
+test("dev-only component review page is not served in production", async ({ page }) => {
+  const response = await page.goto("/dev/components");
+  expect(response?.status()).toBe(404);
+});
+
 test("skip link is the first focusable element and moves focus to main", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");

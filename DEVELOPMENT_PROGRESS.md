@@ -5,8 +5,9 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | Phase | Status |
 | --- | --- |
 | 0. Audit and plan | ✅ Complete (approved 23 Dec 2026) |
-| 1. Scaffold and foundation | ✅ Complete, awaiting approval |
-| 2–12 | Not started |
+| 1. Scaffold and foundation | ✅ Complete (approved; commit `ffc863e`) |
+| 2. Design tokens and reusable UI | ✅ Complete, awaiting approval |
+| 3–12 | Not started |
 
 ---
 
@@ -126,6 +127,81 @@ The owner approved the plan without answering these items individually. They're 
 - `globals.css` holds only baseline tokens. The full token layer comes in Phase 2.
 - Not committed to git yet.
 
-### Next: Phase 2 (design tokens and reusable UI)
 
-Token layer from DESIGN.md (with the contrast fixes), type scale, inline Material Symbols SVG icon set, and these primitives: Button, IconButton, inputs, Select, Badge/StatusBadge, Card, KpiCard, ProgressBar, Table + SortHeader, Pagination, Dialog, Drawer/Sheet, ConfirmationDialog, Toast, Skeleton, EmptyState, NoResults, ErrorState. Includes keyboard, focus and contrast tests.
+---
+
+## Phase 2 — Design tokens and reusable UI
+
+**Objective:** the DESIGN.md token layer, type scale, local icons, and reusable primitives with their states. No screens yet.
+
+### Decisions
+
+- **Tokens:**
+  - The Tailwind v4 `@theme` palette is **reset** (`--color-*: initial`), so only semantic tokens can be used. All DESIGN.md values are kept.
+  - Contrast fixes, now applied: `idle` text #475569, and a new `border-input` #64748B.
+  - Added `critical-hover` #991B1B (destructive hover) and `scrim`. Layout metrics are tokens too (sidebar 240, rail 72, bottom nav 64, drawer 460).
+- **Icons:** 38 Material Symbols Outlined paths (Apache-2.0) are copied into `icon-paths.ts` from the official npm package (downloaded to scratchpad only). Every path was checked against SVG path syntax. No runtime icon package or font.
+- **Status mapping** (`lib/status.ts`) is the single source of label, tone and icon:
+  - Every machine and order status has a distinct icon.
+  - Overdue is a separate warning flag shown alongside the status.
+  - **Deviation:** the Figma frames colour WO-102's Overdue chip red and WO-106's amber. Overdue is always *warning* here, per CLAUDE.md §8, so it stays distinguishable from Delayed/Fault (red).
+  - "Complete" uses teal (`primary-container`) so it's distinct from Running (green), as in the frames.
+- **Dialog:**
+  - Built on the native `<dialog>` with `showModal()` rather than a library.
+  - React state stays the source of truth: the `cancel` event is prevented and routed to `onClose`.
+  - Initial focus goes to the title by default, or to Cancel for confirmations.
+  - Focus is restored to the opener, with a fallback ref. Page scroll is locked while open.
+  - Placement follows the approved frames: centred or 460px side drawer from 768px, **bottom sheet** below 768px.
+- **Button loading:** stays focusable at full contrast with `aria-busy`, `aria-disabled` and click suppression. Only `disabled` dims the button.
+- **Labels may wrap:** button labels wrap instead of clipping. Dialog footer buttons stack below 360px. This was found during visual QA: "Confirm Acknowledgement" clipped at 390 and 320.
+- **Toast:** a persistent polite live region; dismissible; 6s auto-hide, paused on hover or focus; positioned above the 64px mobile nav.
+- **Dev-only review page:** `/dev/components` returns 404 in production builds (verified by an e2e test) and isn't linked from navigation.
+- **jsdom:** it lacks `HTMLDialogElement.showModal`. `tests/setup.ts` adds a minimal stand-in; real modal behaviour is verified in Chromium.
+- **Phase 1 cleanup:** the Phase 1 files (loading, error, not-found, shell, temporary nav, skip link) now use tokens and the shared components. `ToastProvider` is mounted in the root layout.
+
+### Files
+
+- **Added:**
+  - `src/components/ui/`: `icon-paths.ts`, `Icon`, `Button` (Button, ButtonLink, IconButton), `FormField`, `inputs` (TextInput, SearchInput, Select, Textarea), `Badge` (Badge, StatusBadge), `Card` (Card, SectionHeader), `KpiCard` (KpiCard, KpiGrid), `ProgressBar`, `Table` (Table, THead, TBody, TR, TH, TD, SortHeader), `Pagination`, `Dialog`, `ConfirmationDialog`
+  - `src/components/feedback/`: `states` (Skeleton, LoadingState, EmptyState, NoResults, ErrorState), `ValidationMessage`, `Toast`
+  - `src/lib/status.ts`, `src/lib/cx.ts`, `src/types/status.ts`
+  - `src/app/dev/components/{page,ComponentReview}.tsx`
+  - `tests/unit/{tokens.test.ts,status.test.ts,components.test.tsx}`, `COMPONENTS.md`
+- **Modified:** `src/app/globals.css`, `src/app/{layout,loading,error,not-found}.tsx`, `src/app/work-orders/[id]/page.tsx`, `src/components/layout/{RouteShell,TemporaryNav}.tsx`, `tests/setup.ts`, `tests/e2e/foundation.spec.ts`, `README.md`
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Pass, 0 warnings |
+| `npm run typecheck` | Pass |
+| `npm run test` | **62/62** passed (4 files) |
+| `npm run build` | Pass (25 static pages) |
+| `npx playwright test` | **27/27** passed (desktop-1440, tablet-768, mobile-390, plus 320 overflow; dev page returns 404 in production) |
+| Visual QA (dev server, Chromium) | See below |
+
+**Token contrast** (measured from `globals.css`):
+
+- 24 text pairs meet 4.5:1.
+- 6 non-text pairs meet 3:1: input border, focus ring, and the status fills on subtle surfaces.
+
+**Visual QA of `/dev/components` at 1440 / 768 / 390 / 320** (dev server, Chromium):
+
+- No horizontal overflow at any width.
+- No interactive target under 40px.
+- No console errors. One first-run hydration warning came from Playwright's screenshot caret-hiding style, injected before hydration; a re-run showed 0 errors.
+- Modal, drawer and confirmation at 1440 and 390: initial focus correct, Escape closes, focus returns to the opener.
+- Found and fixed: the loading button was dimmed to 60% (now full contrast; computed opacity 1), and the confirmation label clipped at 390 and 320 (now wraps or stacks; verified scrollWidth equals clientWidth).
+
+### Known limits
+
+- Components aren't wired to real data yet (Phase 4 and later).
+- `TemporaryNav` and `RouteShell` remain until Phase 3 and later.
+- Pagination renders every page number. That's fine for this dataset (at most 2 pages); a large dataset would need ellipsis truncation.
+- Phase 2 isn't committed yet; that waits for the owner.
+
+### Next: Phase 3 (responsive app shell and navigation)
+
+- Sidebar (≥1280), 72px rail (768–1279) and 64px bottom nav (<768), with `aria-current` and alert badges.
+- App header with global Plant / Shift / Date / Reset controls (inline on desktop and tablet, Filters sheet on mobile) and a notification indicator.
+- Safe-area handling; check the shell at 1440 / 1024 / 768 / 390 / 320.

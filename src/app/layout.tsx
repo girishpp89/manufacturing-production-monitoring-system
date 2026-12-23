@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { ToastProvider } from "@/components/feedback/Toast";
 import { TemporaryNav } from "@/components/layout/TemporaryNav";
 import "./globals.css";
 
@@ -40,15 +41,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-btn focus:bg-surface focus:px-4 focus:py-2 focus:text-label focus:shadow-overlay"
         >
           Skip to main content
         </a>
-        {/* Phase 1 placeholder navigation; replaced by the responsive shell in Phase 3. */}
-        <TemporaryNav />
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8">
-          {children}
-        </main>
+        <ToastProvider>
+          {/* Phase 1 placeholder navigation; replaced by the responsive shell in Phase 3. */}
+          <TemporaryNav />
+          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 focus:outline-none">
+            {children}
+          </main>
+        </ToastProvider>
       </body>
     </html>
   );

@@ -2,7 +2,7 @@
 
 A responsive frontend for production supervisors. It covers plant KPIs, machine status, work orders and alerts, built on **fictional local data**, with no backend.
 
-> **Status:** Phase 1 (engineering foundation) is complete. The routes are shells for now; each screen is built in a later phase. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
+> **Status:** Phase 2 (design tokens and reusable components) is complete. The routes are still shells; each screen is built in a later phase. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) and the [component guide](COMPONENTS.md).
 
 ## Prerequisites
 
@@ -36,6 +36,8 @@ npm run build && npm run start  # production build and server
 Next.js 16.5 (App Router, Cache Components) · React 19.3 · TypeScript 5.9 (strict) · Tailwind CSS 4.3 · Recharts 3 · Vitest 5 + Testing Library · Playwright.
 
 The Inter and JetBrains Mono fonts are self-hosted through `next/font`: they're downloaded at build time, so the browser never requests them from Google.
+
+Icons are 38 [Material Symbols](https://github.com/google/material-design-icons) Outlined paths (Apache License 2.0, © Google). They were copied from `@material-symbols/svg-400@0.51.0` into `src/components/ui/icon-paths.ts`, so the app has no icon font or runtime icon package.
 
 ## Project layout
 

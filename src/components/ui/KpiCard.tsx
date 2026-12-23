@@ -1,0 +1,66 @@
+import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
+import { toneClasses, type Tone } from "@/lib/status";
+import { Icon, type IconName } from "./Icon";
+
+interface KpiCardProps {
+  label: string;
+  /** Pre-formatted display value (formatting happens in shared utils, never here). */
+  value: string;
+  /** Inline qualifier after the value, e.g. "(66.67% avail.)". */
+  valueSuffix?: ReactNode;
+  /** Context line under the value: units, breakdown or a link to the affected records. */
+  context?: ReactNode;
+  icon?: IconName;
+  /** Exception tone tints the card and value; "default" is neutral. */
+  tone?: Tone | "default";
+  className?: string;
+}
+
+/**
+ * One KPI as a <dt>/<dd> pair. Render inside <KpiGrid> (a <dl>) so screen readers
+ * announce each label with its value.
+ */
+export function KpiCard({ label, value, valueSuffix, context, icon, tone = "default", className }: KpiCardProps) {
+  const t = tone === "default" || tone === "neutral" ? null : toneClasses[tone];
+  return (
+    <div
+      className={cx(
+        "flex min-w-0 flex-col gap-2 rounded-card border p-4 shadow-card md:p-5",
+        t ? cx(t.border, "bg-surface") : "border-border bg-surface",
+        className,
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <dt className="text-label text-on-surface-secondary">{label}</dt>
+        {icon ? (
+          <span className={cx("inline-flex size-8 shrink-0 items-center justify-center rounded-btn", t ? cx(t.bg, t.text) : "bg-surface-subtle text-on-surface-secondary")}>
+            <Icon name={icon} size={18} />
+          </span>
+        ) : null}
+      </div>
+      <dd className="flex min-w-0 flex-col gap-1">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className={cx("tabular text-kpi break-words", t ? t.text : "text-on-surface")}>{value}</span>
+          {valueSuffix ? <span className={cx("text-label", t ? t.text : "text-on-surface-secondary")}>{valueSuffix}</span> : null}
+        </span>
+        {context ? <span className="text-caption text-on-surface-secondary">{context}</span> : null}
+      </dd>
+    </div>
+  );
+}
+
+interface KpiGridProps {
+  /** Accessible name for the group, e.g. "Operational snapshot". */
+  label: string;
+  className?: string;
+  children: ReactNode;
+}
+
+export function KpiGrid({ label, className, children }: KpiGridProps) {
+  return (
+    <dl aria-label={label} className={cx("grid min-w-0 gap-4", className)}>
+      {children}
+    </dl>
+  );
+}
