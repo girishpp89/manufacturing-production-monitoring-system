@@ -9,9 +9,9 @@ import { Icon } from "@/components/ui/Icon";
 import { hrefWithGlobalFilters, plantLabel, shiftLabel, type GlobalFilters } from "@/lib/filters";
 import { QUERY, routes } from "@/lib/routes";
 import type { Dataset } from "@/types/domain";
-import { sortAlerts } from "@/utils/alerts";
 import { formatCalendarDate, formatDateTime, formatTime } from "@/utils/format";
 import { contextReference, isOverdue, machineStates } from "@/utils/kpi";
+import { alertsForMachine } from "@/utils/machines";
 
 interface MachineInspectionDrawerProps {
   /** Machine ID from the URL (?machine=), or null when closed. */
@@ -35,8 +35,8 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 /**
- * Read-only machine inspection (shared by the dashboard schematic and, from Phase 6, the
- * machine list). Shows the snapshot used for the selected date/shift. If the machine is
+ * Read-only machine inspection, shared by the dashboard schematic and the machine list.
+ * Shows the snapshot used for the selected date/shift. If the machine is
  * outside the plant filter, its own plant is shown and labelled, never silently switched.
  */
 export function MachineInspectionDrawer({ machineId, dataset, filters, onClose }: MachineInspectionDrawerProps) {
@@ -59,9 +59,7 @@ export function MachineInspectionDrawer({ machineId, dataset, filters, onClose }
   const outsidePlantFilter = machine && filters.plantId !== null && machine.plantId !== filters.plantId;
   const relatedOrder = snapshot?.relatedWorkOrderId ? dataset.workOrders.find((o) => o.id === snapshot.relatedWorkOrderId) : undefined;
   const orderReference = relatedOrder ? contextReference(dataset, { date: relatedOrder.productionDate, shiftId: null }) : null;
-  const alerts = machine
-    ? sortAlerts(dataset.alerts.filter((a) => a.date === filters.date && a.referenceType === "machine" && a.referenceId === machine.id))
-    : [];
+  const alerts = machine ? alertsForMachine(dataset.alerts, machine.id, filters.date) : [];
 
   return (
     <Dialog

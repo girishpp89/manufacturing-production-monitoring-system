@@ -66,6 +66,10 @@ export function Dialog({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  // Set while our own cleanup closes the element. The native `close` event fires afterwards,
+  // possibly after unmount (e.g. a link inside the drawer navigated away); it must not be
+  // reported as a user close, or the caller would undo that navigation.
+  const closingInternally = useRef(false);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
@@ -77,7 +81,10 @@ export function Dialog({
     (initialFocusRef?.current ?? titleRef.current)?.focus();
 
     return () => {
-      if (dialog.open) dialog.close();
+      if (dialog.open) {
+        closingInternally.current = true;
+        dialog.close();
+      }
       releaseScroll();
       const target = opener?.isConnected ? opener : fallback;
       target?.focus();
@@ -95,6 +102,10 @@ export function Dialog({
         if (dismissible) onClose();
       }}
       onClose={() => {
+        if (closingInternally.current) {
+          closingInternally.current = false;
+          return;
+        }
         // Browser-forced close (e.g. repeated Escape): sync state if we still think it's open.
         if (open) onClose();
       }}

@@ -76,3 +76,12 @@ Every state is shown with **text and an icon**, never colour alone.
 | `PageBody` | `children`, `className?` | Content container with the same max width and gutters as the header. |
 | `GlobalFilterBar` / `MobileFilterSheet` | used by `PageHeader` | Native selects with screen-reader-only labels. The sheet stages a draft: Apply commits, close discards. |
 | `useGlobalFilters()` | returns `{ filters, invalid, setFilters, resetFilters }` | Reads and writes `?plant=&shift=&date=` with `router.replace`. Must be called inside `<Suspense>`. |
+
+## Machines (Phase 6)
+
+| Component | Props / use | Notes |
+| --- | --- | --- |
+| `MachineInspectionDrawer` | `machineId`, `dataset`, `filters`, `onClose` | Read-only side drawer (bottom sheet below 768px) shared by the dashboard schematic and the machine list. Shows condition, linked order and alerts; labels a machine outside the plant filter instead of switching it; "Machine not found" for unknown IDs. |
+| `MachineSummary` | `states`, `availability` | Availability and per-status KPI cards. Phones merge Maintenance and Idle into one card. |
+| `MachineCard` | `state`, `alerts`, `selected`, `onInspect` | One `<li>`. The Inspect button's overlay makes the whole card clickable without nested controls. Fault gets a 2px critical border. |
+| `useQueryParamDrawer(param)` | returns `{ value, open, close }` | Drawer state in the URL (`?machine=`, `?alert=`). Open pushes a history entry; close goes Back if this tab opened it, otherwise removes the param. Ignores late closes after navigating away. |

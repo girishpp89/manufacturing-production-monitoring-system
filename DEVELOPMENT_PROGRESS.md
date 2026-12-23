@@ -10,7 +10,8 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 3. Responsive app shell and navigation | ✅ Complete (approved; commit `9ee6859`) |
 | 4. Data, state and KPI engine | ✅ Complete (approved; commit `25aa029`) |
 | 5. Production dashboard | ✅ Complete (approved 23 Dec 2026) |
-| 6–12 | Not started |
+| 6. Machine overview and inspection | ✅ Complete (approved 23 Dec 2026) |
+| 7–12 | Not started |
 
 ---
 
@@ -420,3 +421,65 @@ Status: complete, approved 23 Dec 2026.
 ### Next: Phase 6 (machine overview and inspection)
 
 - Machines page: summary, search, line/status filters, exception-first cards, reusing the drawer; cross-shift context and return state.
+
+## Phase 6 — Machine overview and inspection
+
+Status: complete, approved 23 Dec 2026.
+
+### What was built (`/machines`)
+
+- **Summary** (`MachineSummary`), scoped by Plant / Shift / Date through `machineStates` + `availability`:
+  - From 768px: Availability (4/6, 66.67% available), Running (M01, M02, M06), Idle (M03), Fault (M04 · action required), Maintenance (M05).
+  - Below 768px: Availability, Fault, Running and a merged **Maint. & Idle** card (1 Maint. · 1 Idle), as in the mobile frame (decision F9).
+  - Machines without a snapshot are counted as "without data", never as Idle.
+- **Toolbar**: search by ID or name (case-insensitive), line filter (only lines in the plant scope), status filter, a live "Showing N of M machines" count and a **Clear** action. Clearing never touches the global filters.
+  - The list filters are mirrored to the URL (`?q=&line=&status=`) so reload and Back restore them. Typing uses local state first, because inputs read straight from the URL drop keystrokes while `router.replace` is pending.
+  - A `line` from another plant (after a plant change) counts as "all lines" instead of producing an unexplained empty list.
+- **Cards** (`MachineCard`), exceptions first (Fault, Maintenance, Idle, Running, then no data; ties by ID):
+  - ID, name, status badge (icon + text), JSON condition notes, linked order and alerts ("Order WO-102 · Alert AL-001"; acknowledged alerts are marked), plant and line.
+  - Fault has a 2px critical border and "Inspect Fault"; Maintenance a warning border.
+  - The Inspect button's overlay covers the whole card, so tapping anywhere opens the drawer without nesting interactive elements. Its name includes the machine ("Inspect Fault M04 Hydraulic Press").
+  - The card of the open drawer is ringed (`data-selected`).
+- **States**: no-results with Clear filters; an empty state if a scope has no machines; a sized skeleton while the URL is read.
+- **Inspection** reuses the dashboard drawer (`?machine=`): M04 links WO-102 and AL-001. Cross-shift context is stated (e.g. Shift B snapshot, order from Shift A), never switched. No machine controls.
+- **Return state**: drawer → Open WO-102 → Back returns to `/machines?shift=S2&q=press&machine=M04` with the search and drawer restored.
+
+### Bug fixed in shared components (affected the Phase 5 dashboard too)
+
+- Following a link inside an open drawer sometimes bounced straight back (5 of 6 browser runs). When the page unmounted, the `Dialog` cleanup closed the native `<dialog>`, and its late `close` event reached the old handler (still `open=true`), which called `router.back()`.
+  - `Dialog` now ignores the `close` event caused by its own cleanup.
+  - `useQueryParamDrawer.close()` acts only while the browser is still on the drawer's URL.
+  - After the fix the flow passed 24 of 24 repeated runs across the 3 viewports. jsdom does not reproduce the late event, so the regression check is the Playwright test, not a unit test.
+
+### Differences from Figma
+
+- Condition notes come from the JSON ("Scheduled maintenance in progress", "Ready; awaiting work", "Operating normally"), not the mock-up text. The Maintenance and Idle summary context lists machine IDs instead of "M05 scheduled" / "M03 standby".
+- Cards show the linked order for every machine (from the JSON snapshot), not only for the fault.
+- The line select reads "All Lines" (Figma: "All Production Lines"), which was cut off on phones.
+- On phones the line and status filters stay visible under the search (the mobile frame shows only search); filtering is a required feature at every width.
+- The drawer keeps the Phase 5 layout rather than the Figma drawer's two-column grid and "View Work Order" button styling; the content (condition, linked order, linked alert, read-only note) is the same.
+
+### Files
+
+- New: `src/components/machines/{MachinesView,MachineSummary,MachineCard,MachinesSkeleton}.tsx`, `src/utils/machines.ts`, `tests/unit/machines.test.tsx`, `tests/e2e/machines.spec.ts`.
+- Changed: `src/app/machines/page.tsx` (route shell replaced), `src/components/machines/MachineInspectionDrawer.tsx` (shared `alertsForMachine`), `src/components/ui/Dialog.tsx`, `src/hooks/useQueryParamDrawer.ts`, `COMPONENTS.md`, `README.md`.
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 166/166 passed (9 files; 13 new machine tests) |
+| `npm run build` | Pass |
+| `npm run test:e2e` | 86 passed, 22 skipped by design. New in all 3 projects: baseline summary and order; search + line + status, reload, no-results, Clear; Plant B and Shift A rescoping; keyboard Inspect M04 → linked WO-102/AL-001 → Escape restores focus → card tap → Back closes; linked order → Back restores filters and drawer; 320px overflow. |
+| Visual QA (production build) | 1920/1440/1280/1024/768/390/320: no horizontal overflow, no target under 24px, 0 console errors or warnings. Drawer and no-results checked at 1440/768/390. Fixed during QA: the line select label was cut off on phones. |
+| Source inputs | 13/13 unchanged |
+
+### Known limits
+
+- The work-order and alert links in the drawer still open the Phase 7 and Phase 8 placeholder screens.
+- The seed has snapshots for every machine on every date and shift, so the "no data" states are covered by unit tests only.
+
+### Next: Phase 7 (work orders, the critical flow)
+
+- List with summary, search, filters, sorting and pagination; detail page; status update and delay-reason dialog with history and persistence.

@@ -51,13 +51,17 @@ export function useQueryParamDrawer(param: string) {
 
   const close = useCallback(() => {
     if (value === null) return;
+    // Only act while the browser is still on this drawer's URL: a late close after navigating
+    // away must never send the user Back.
+    const here = window.location;
+    if (here.pathname !== pathname || new URLSearchParams(here.search).get(param) === null) return;
     if (pushedParam === param) {
       pushedParam = null;
       router.back();
     } else {
       router.replace(hrefWith(null), { scroll: false });
     }
-  }, [hrefWith, param, router, value]);
+  }, [hrefWith, param, pathname, router, value]);
 
   return { value, open, close };
 }
