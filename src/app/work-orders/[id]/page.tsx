@@ -13,6 +13,13 @@ import { isSeedWorkOrderId, seed, seedWorkOrderIds } from "@/lib/seed";
 // With Cache Components, unknown IDs still reach this page at request time; notFound()
 // renders the not-found UI for them. ID and product never change, so the title is static;
 // status, progress and history render in the browser from the shared store (seed + edits).
+// The page reads `params` at the top, outside Suspense, on purpose: an unknown ID must call
+// notFound() before anything streams so it gets a real 404 status, and the header title
+// needs the ID. That ties the page to its URL, so it can't share one App Shell prefetch
+// across all work-order links. Opting out of instant-navigation validation records that
+// choice (the 16 pages are still prerendered, so navigation only fetches a static page).
+export const instant = false;
+
 export function generateStaticParams() {
   return seedWorkOrderIds.map((id) => ({ id }));
 }
