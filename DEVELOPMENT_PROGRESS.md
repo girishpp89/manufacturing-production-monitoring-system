@@ -12,7 +12,8 @@ Phase protocol: see CLAUDE.md §13. Each phase stops for owner approval.
 | 5. Production dashboard | ✅ Complete (approved 23 Dec 2026) |
 | 6. Machine overview and inspection | ✅ Complete (approved 23 Dec 2026) |
 | 7. Work orders and update flow | ✅ Complete (approved 23 Dec 2026) |
-| 8–12 | Not started |
+| 8. Alerts and exception handling | ✅ Complete (approved 23 Dec 2026) |
+| 9–12 | Not started |
 
 ---
 
@@ -548,10 +549,53 @@ Status: complete, approved 23 Dec 2026.
 
 ### Known limits
 
-- Alert links still open the Phase 8 placeholder page.
 - The dataset has at least one order in every Plant / Shift / Date scope, so the list's true-empty state is never reached with the seed data; no-results is covered.
 - No reset-demo-data control yet (deferred, needs your approval). To start over, clear the site's local storage.
 
 ### Next: Phase 8 (alerts and exception handling)
 
 - Alert list with filters, detail drawer with linked records, acknowledgement confirmation from the Alerts page, already-acknowledged handling.
+
+## Phase 8 — Alerts and exception handling
+
+### What was built (`/alerts`)
+
+- **Summary card**: unacknowledged alerts in the current plant/shift/date, split by severity ("3 (1 Critical · 2 High)" by default), with a note that acknowledging records review and does not resolve the fault or delay.
+- **Filters**: Severity and Acknowledgement status, mirrored to the URL (`?severity=&status=`), with a result count, Clear, and a no-results state. 20 and 21 Dec have no alerts, so the true empty state "No alerts in this context" is reachable.
+- **List**: unacknowledged first, then severity, then oldest. Acknowledged alerts stay listed. Table from 1440px, cards below (two columns from 768px). Each entry has View Details and Acknowledge, or a disabled "Acknowledged" button with a screen-reader explanation.
+- **Detail drawer** (`?alert=AL-001`, side drawer / bottom sheet on phones): message as title, severity and acknowledgement badges, raised time and context, acknowledged time and actor. A "Message & current state" panel reads the recorded data: the machine's latest snapshot status and notes, and the order's status, overdue flag, units and delay reason. Inspect Machine and View Work Order links keep the global filters. An alert from another plant/shift gets a note and an explicit "Switch filters to this context" link. Unknown IDs show "Alert not found".
+- **Acknowledgement**: the shared confirmation dialog (also used on the dashboard) opens from the list or the drawer. Cancel/Escape change nothing; Confirm records time and actor once, updates the bell, nav and dashboard counts, announces success and persists. AL-001: 3 → 2, M04 stays Fault, WO-102 stays Delayed.
+- Entry points: dashboard Priority Alerts "View", the machine drawer's "View AL-xxx in Alerts", and the bell/nav.
+- Removed the unused `RouteShell` placeholder component (no placeholder routes remain).
+
+### Differences from Figma
+
+- Times and messages come from the JSON (AL-001 11:45 AM "Hydraulic press M04 fault detected", AL-002 12:45 PM, AL-004 5:15 PM, AL-003 8:00 AM), not the mock-up text.
+- Message and related machine/order share one table column so the table fits; the table appears from 1440px and cards are used below.
+- The drawer's impact text is built from recorded machine/order data rather than free text, so nothing is invented.
+
+### Files
+
+- New: `src/components/alerts/{AlertsView,AlertDetailDrawer,AlertsSkeleton}.tsx`, `tests/unit/alerts.test.tsx`, `tests/e2e/alerts.spec.ts`.
+- Changed: `src/app/alerts/page.tsx` (placeholder replaced), `src/utils/alerts.ts` (list params, parse/filter, per-severity counts), `src/components/alerts/AcknowledgeAlertDialog.tsx` (comment).
+- Removed: `src/components/layout/RouteShell.tsx`.
+
+### Check results (23 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Pass |
+| `npm test` | 195/195 passed (11 files; 10 new) |
+| `npm run build` | Pass |
+| `npm run test:e2e` | 127 passed, 26 skipped by design. New in all 3 projects: list order and summary; AL-001 details → cancel (no change) → confirm → bell 3 → 2, drawer shows actor/time, M04 Fault and WO-102 Delayed → reload persists, then machine and order pages still show Fault/Delayed; filters/no-results/clear and empty 21 Dec; dashboard → AL-002 → order, machine drawer → AL-001 → Inspect Machine; browser Back closes the drawer, out-of-scope switch, AL-999 not found; 320px list, drawer and dialog. Plus the 1440/1920 alerts table-fit check. |
+| Visual QA (production build) | `/alerts`, `?alert=AL-001`, `?alert=AL-003` and `?date=2026-12-21` at 1920/1440/1280/1024/768/390/320: no page overflow, no table wider than its container, no target under 24px, 0 console errors. |
+| Source inputs | 13/13 unchanged |
+
+### Known limits
+
+- No reset-demo-data control yet (deferred, needs your approval). To undo acknowledgements, clear the site's local storage.
+- Acknowledgement cannot be undone in the app (by design: it records a review).
+
+### Next: Phase 9 (system states and accessibility)
+
+- Exercise loading/empty/no-results/error/success/validation states across modules, keyboard and screen-reader review, storage/seed failure recovery, contrast and touch targets.

@@ -97,3 +97,14 @@ Every state is shown with **text and an icon**, never colour alone.
 | `WorkOrderDetailProvider` / `WorkOrderActions` | `orderId` / `className`, `stretch` | One shared Update Status dialog for the header, delay card and phone action bar. |
 | `WorkOrderStatusDialog` | `order`, `mode` ("status" / "reason"), `onClose` | Mounted only while open, so Cancel always discards. Validation comes from `utils/transitions`. |
 | `useListHref(path, filters)` | `lib/list-memory.ts` | Back links that restore a list's remembered search/filters/sort/page with the current global filters. |
+
+## Alerts (Phase 8)
+
+| Component | Props / use | Notes |
+| --- | --- | --- |
+| `AlertsView` | none (reads global filters and `?severity=&status=&alert=`) | Summary, filters, table from 1440px and cards below, empty and no-results states. |
+| `AlertDetailDrawer` | `alertId`, `dataset`, `filters`, `pathname`, `onClose`, `onAcknowledge` | Side drawer / phone sheet. Current machine and order state from recorded data, links to both, out-of-scope note with an explicit switch, "Alert not found" for unknown IDs. |
+| `AcknowledgeAlertDialog` | `alert`, `onClose` | One confirmation used by the dashboard, the list and the drawer. States that acknowledging does not resolve the fault or delay; confirms once. |
+| `utils/alerts` | `sortAlerts`, `alertsInScope`, `parseAlertListFilters`, `filterAlerts`, `unacknowledgedBySeverity` | Ordering, scope and list filters in one place. |
+
+The Phase 3 `RouteShell` placeholder was removed once every route had its real screen.

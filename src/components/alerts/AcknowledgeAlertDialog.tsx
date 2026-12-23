@@ -26,7 +26,7 @@ export function acknowledgementImpact(alert: Alert): string {
 }
 
 /**
- * Confirmation step for acknowledging an alert (dashboard and, from Phase 8, the Alerts page).
+ * Confirmation step for acknowledging an alert (dashboard, Alerts list and alert drawer).
  * Confirm runs once; success closes the dialog and announces the result in a toast.
  */
 export function AcknowledgeAlertDialog({ alert, onClose }: AcknowledgeAlertDialogProps) {
